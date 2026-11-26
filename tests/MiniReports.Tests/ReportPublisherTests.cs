@@ -69,9 +69,4 @@ public sealed class ReportPublisherTests : IDisposable
 
         Assert.Equal(["MiniReports.Tests", "MiniReports.Web"], friends);
     }
-
-    private sealed class FixedTime(DateTime utcNow) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => new(utcNow);
-    }
 }
