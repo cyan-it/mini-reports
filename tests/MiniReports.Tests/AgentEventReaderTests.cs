@@ -11,6 +11,9 @@ public sealed class AgentEventReaderTests : IDisposable
     private static string Line(string ts, string hook, string? tool = null, string? summary = null) =>
         $$"""{"ts":"{{ts}}","hook_event_name":"{{hook}}","tool_name":{{(tool is null ? "null" : $"\"{tool}\"")}},"summary":{{(summary is null ? "null" : $"\"{summary}\"")}},"session_id":"s1"}""";
 
+    private static string TestRun(string ts, string outcome) =>
+        $$"""{"ts":"{{ts}}","hook_event_name":"PostToolUse","tool_name":"Bash","summary":"dotnet test","session_id":"s1","test_outcome":"{{outcome}}"}""";
+
     [Fact]
     public void Parses_events_newest_first()
     {
@@ -132,5 +135,68 @@ public sealed class AgentEventReaderTests : IDisposable
 
         Assert.True(snapshot.FileExists);
         Assert.Equal(1, snapshot.TotalEvents);
+    }
+
+    [Fact]
+    public void Summary_counts_calls_by_kind_and_test_runs()
+    {
+        var snapshot = AgentEventReader.Parse(
+        [
+            Line("2026-11-26T10:00:00Z", "UserPromptSubmit", summary: "go"),
+            Line("2026-11-26T10:00:01Z", "PreToolUse", "Read"),
+            Line("2026-11-26T10:00:02Z", "PreToolUse", "Grep"),
+            Line("2026-11-26T10:00:03Z", "PreToolUse", "Edit"),
+            Line("2026-11-26T10:00:04Z", "PreToolUse", "Bash", "dotnet test"),
+            TestRun("2026-11-26T10:00:05Z", "failed"),
+            Line("2026-11-26T10:00:06Z", "PreToolUse", "PowerShell", "git status"),
+            Line("2026-11-26T10:00:07Z", "PreToolUse", "mcp__x__y"),
+        ]);
+
+        var summary = snapshot.Summary;
+        Assert.Equal(6, summary.ToolCalls);
+        Assert.Equal(2, summary.Reads);
+        Assert.Equal(1, summary.Edits);
+        Assert.Equal(2, summary.ShellCalls);
+        Assert.Equal(1, summary.TestRuns);
+        Assert.Equal("failed", snapshot.Latest.Single(e => e.TestOutcome is not null).TestOutcome);
+    }
+
+    [Fact]
+    public void Duration_spans_first_to_last_event()
+    {
+        var snapshot = AgentEventReader.Parse(
+        [
+            Line("2026-11-26T10:00:00Z", "UserPromptSubmit"),
+            Line("2026-11-26T10:12:34Z", "Stop"),
+            Line("2026-11-26T10:05:00Z", "PreToolUse", "Read"),
+        ]);
+
+        Assert.Equal(new TimeSpan(0, 12, 34), snapshot.Summary.Duration);
+    }
+
+    [Fact]
+    public void Empty_log_has_an_all_zero_summary()
+    {
+        var summary = AgentEventReader.Parse([]).Summary;
+
+        Assert.Equal(0, summary.ToolCalls);
+        Assert.Equal(TimeSpan.Zero, summary.Duration);
+        Assert.Equal(0, summary.RedToGreen);
+    }
+
+    [Theory]
+    [InlineData("", 0)]
+    [InlineData("passed passed", 0)]
+    [InlineData("failed", 0)]
+    [InlineData("failed passed", 1)]
+    [InlineData("failed failed passed", 1)]
+    [InlineData("failed passed failed passed", 2)]
+    [InlineData("passed failed passed failed", 1)]
+    public void Red_to_green_counts_each_failing_streak_that_turns_green_once(string outcomes, int expected)
+    {
+        var lines = outcomes.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select((outcome, i) => TestRun($"2026-11-26T10:00:{i:00}Z", outcome));
+
+        Assert.Equal(expected, AgentEventReader.Parse(lines).Summary.RedToGreen);
     }
 }

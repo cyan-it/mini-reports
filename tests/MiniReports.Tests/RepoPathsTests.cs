@@ -17,6 +17,7 @@ public sealed class RepoPathsTests : IDisposable
         Assert.Equal(_root, RepoPaths.FindRoot(deep));
         Assert.Equal(Path.Combine(_root, "data", "minireports.db"), RepoPaths.DatabaseFile(envOverride: null, deep));
         Assert.Equal(Path.Combine(_root, ".agent-log", "events.jsonl"), RepoPaths.AgentLogFile(deep));
+        Assert.Equal(Path.Combine(_root, "demo", "recorded-run.jsonl"), RepoPaths.RecordedRunFile(deep));
     }
 
     [Fact]
