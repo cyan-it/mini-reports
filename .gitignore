@@ -9,3 +9,4 @@ TestResults/
 data/
 .agent-log/
 .claude/settings.local.json
+.artifacts/

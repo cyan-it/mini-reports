@@ -120,6 +120,45 @@ public sealed class FlightRecorderHookTests : IDisposable
     }
 
     [PwshTheory]
+    [InlineData("Bash", "Passed!  - Failed:     0, Passed:    42, Skipped:     0, Total:    42", "passed")]
+    [InlineData("Bash", "Test run summary: Failed! - bin/Debug/MiniReports.Tests.dll", "failed")]
+    [InlineData("Bash", "Bestanden!   : Fehler:     0, erfolgreich:    42", "passed")]
+    [InlineData("Bash", "Fehler!   : Fehler:     1, erfolgreich:    41", "failed")]
+    [InlineData("Bash", "Passed!  - one project\nFailed!  - other project", "failed")]
+    [InlineData("PowerShell", "Passed!  - Failed:     0, Passed:    42", "passed")]
+    public void Test_runs_get_their_outcome_from_the_summary_line(string tool, string stdout, string expected)
+    {
+        RunHook(Payload(new
+        {
+            session_id = "s",
+            hook_event_name = "PostToolUse",
+            tool_name = tool,
+            tool_input = new { command = "dotnet test --nologo" },
+            tool_response = new { stdout, stderr = "", interrupted = false },
+        }));
+
+        Assert.Equal(expected, Assert.Single(LoggedEvents()).GetProperty("test_outcome").GetString());
+    }
+
+    [PwshTheory]
+    [InlineData("PostToolUse", "dotnet build", "Build succeeded. Passed!")]
+    [InlineData("PostToolUse", "dotnet test", "error CS1002: ; expected")]
+    [InlineData("PreToolUse", "dotnet test", null)]
+    public void Test_outcome_is_omitted_when_not_a_finished_test_run_or_unclear(string hookEvent, string command, string? stdout)
+    {
+        RunHook(Payload(new
+        {
+            session_id = "s",
+            hook_event_name = hookEvent,
+            tool_name = "Bash",
+            tool_input = new { command },
+            tool_response = stdout is null ? null : new { stdout, stderr = "" },
+        }));
+
+        Assert.False(Assert.Single(LoggedEvents()).TryGetProperty("test_outcome", out _));
+    }
+
+    [PwshTheory]
     [InlineData("this is not json")]
     [InlineData("")]
     [InlineData("""{"hook_event_name": 42, "tool_input": "weird"}""")]

@@ -28,6 +28,19 @@ function Get-Summary($hookEvent) {
     return $toolInput | ConvertTo-Json -Compress -Depth 3
 }
 
+function Get-TestOutcome($hookEvent) {
+    # Only finished shell calls that ran "dotnet test"; the outcome comes from its summary line.
+    if ($hookEvent.hook_event_name -ne 'PostToolUse') { return $null }
+    if ($hookEvent.tool_name -notin 'Bash', 'PowerShell') { return $null }
+    if ([string] $hookEvent.tool_input.command -notmatch 'dotnet\s+test') { return $null }
+
+    $response = $hookEvent.tool_response
+    $output = if ($response -is [string]) { $response } else { $response | ConvertTo-Json -Compress -Depth 5 }
+    if ($output -match 'Failed!|Fehler!') { return 'failed' }
+    if ($output -match 'Passed!|Bestanden!') { return 'passed' }
+    return $null
+}
+
 try {
     $hookEvent = [Console]::In.ReadToEnd() | ConvertFrom-Json
 
@@ -38,6 +51,8 @@ try {
         summary         = Limit (Get-Summary $hookEvent)
         session_id      = $hookEvent.session_id
     }
+    $testOutcome = Get-TestOutcome $hookEvent
+    if ($testOutcome) { $record.test_outcome = $testOutcome }
 
     $projectDir = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Get-Location).Path }
     $logDir = Join-Path $projectDir '.agent-log'
