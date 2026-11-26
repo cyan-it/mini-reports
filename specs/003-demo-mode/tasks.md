@@ -31,4 +31,5 @@
 ## Phase 5: Scripts (US4)
 
 - [ ] T014 [US4] `scripts/demo-reset.ps1`
+- [ ] T016 [US4] Tests + implementation: `scripts/mcp-server.ps1` launcher, `.mcp.json`
 - [ ] T015 [US4] `scripts/demo-check.ps1`, run it, all green

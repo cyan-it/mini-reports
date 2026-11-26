@@ -117,6 +117,13 @@ badge and a highlight; publish it in the UI; the badge becomes "Veröffentlicht"
    that `tools/list` returns exactly the four known tools, stops both processes, and prints a ✅/❌ line per
    check. Exit code 0 only if all checks pass. It only reads; it never creates a draft.
 3. Both scripts only touch localhost and files in the repo.
+4. **MCP server does not lock the build output** (added 2026-11-26, re-approved). `.mcp.json` starts
+   `scripts/mcp-server.ps1`, which copies `src/MiniReports.Mcp/bin/Debug/net11.0` into a temp folder, sets
+   `MINIREPORTS_DB` to the repo DB, runs the server over stdio and deletes the copy on exit.
+   **Given** a connected MCP server, **When** `dotnet build` or `dotnet test` runs, **Then** it succeeds.
+   Test: an integration test starts the launcher, gets the four tools via `initialize` + `tools/list` over
+   stdio, and checks that `MiniReports.Core.dll` in `bin` is not locked while it runs. Out of scope:
+   auto-rebuild; without a build the launcher fails with a clear message.
 
 ---
 
@@ -187,5 +194,6 @@ badge and a highlight; publish it in the UI; the badge becomes "Veröffentlicht"
 - Test outcome detection → `dotnet test` summary line, Bash + PowerShell, omitted if unclear; one "Shell / Tests" tile.
 - Reset → delete DB file(s); `EnsureReady` re-seeds on next start.
 - Health check → own instance on `http://localhost:5299`, read-only.
+- MCP server locked `bin` (found during T001) → launcher script, US 4.4, re-approved 2026-11-26.
 - Minors (reviewer chose the proposals): compact tab 3 + link, tab in URL, highlight 3 s / 5 s,
   German + dark mode app-wide, parts 4/6 files moved to out of scope.
