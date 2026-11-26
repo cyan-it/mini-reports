@@ -179,8 +179,12 @@ tests/
     no `EnablePreviewFeatures` is needed. The app code is ordinary `async`/`await`, so nothing else
     changes. To make it visible in the talk, one test captures `new StackTrace()` three awaits deep
     inside our own code and asserts there are no compiler state-machine frames (`<Method>d__N.MoveNext`)
-    from our assembly. Turning the feature off (`<UseRuntimeAsync>false</UseRuntimeAsync>`) makes
-    that test fail, which proves the switch is real. Risk: if a dependency misbehaves, we turn it off
+    from our assembly. Turning the feature off (`-p:UseRuntimeAsync=false`) makes that test fail,
+    which proves the switch is real.
+    *Found during implementation*: SDK 11.0.100 has no `UseRuntimeAsync` property of its own (the
+    docs' opt-out did not exist in the targets), so `Directory.Build.props` defines it and only adds
+    `runtime-async=on` to `Features` when it is `true`. Changing it needs `dotnet build --no-incremental`,
+    because the compiler flag is not part of the incremental build check. Risk: if a dependency misbehaves, we turn it off
     per project and note it here.
 
 ## Testing Strategy

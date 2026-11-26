@@ -4,7 +4,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <!-- .NET 11 Runtime Async: the runtime, not the compiler, handles await. -->
-    <Features>$(Features);runtime-async=on</Features>
+
+    <!-- .NET 11 Runtime Async: the runtime, not the compiler, handles await.
+         Turn it off for a comparison with: dotnet test -p:UseRuntimeAsync=false -->
+    <UseRuntimeAsync Condition="'$(UseRuntimeAsync)' == ''">true</UseRuntimeAsync>
+    <Features Condition="'$(UseRuntimeAsync)' == 'true'">$(Features);runtime-async=on</Features>
   </PropertyGroup>
 </Project>
