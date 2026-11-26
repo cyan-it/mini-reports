@@ -1,0 +1,154 @@
+@page "/flight-recorder"
+@using MiniReports.Core.AgentLog
+@implements IDisposable
+
+<PageTitle>Agent Flight Recorder – Mini-Reports</PageTitle>
+
+<div class="d-flex align-items-center gap-3 mb-3">
+    <h1 class="mb-0">Agent Flight Recorder</h1>
+    <span class="badge text-bg-light border">live · refreshes every 2 s</span>
+</div>
+
+@if (_snapshot is null || !_snapshot.FileExists || _snapshot.TotalEvents == 0)
+{
+    <div class="alert alert-secondary">
+        No agent events recorded yet. Start Claude Code in this repo; its hooks write to
+        <code>@_logFile</code>.
+    </div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-2">
+            <div class="card text-center"><div class="card-body">
+                <div class="fs-2 fw-bold">@_snapshot.ToolCalls.Values.Sum()</div>
+                <div class="text-muted small">tool calls</div>
+            </div></div>
+        </div>
+        @foreach (var kind in Enum.GetValues<ToolKind>())
+        {
+            <div class="col-6 col-lg-2">
+                <div class="card text-center"><div class="card-body">
+                    <div class="fs-2 fw-bold">@_snapshot.ByKind[kind]</div>
+                    <div class="text-muted small">@KindLabel(kind)</div>
+                </div></div>
+            </div>
+        }
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <h2 class="h5">Calls per tool</h2>
+            <table class="table table-sm">
+                <tbody>
+                    @foreach (var (tool, count) in _snapshot.ToolCalls.OrderByDescending(t => t.Value))
+                    {
+                        <tr>
+                            <td class="text-break">@tool</td>
+                            <td class="text-end">@count</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <p class="small text-muted">
+                @_snapshot.TotalEvents events in <code class="text-break">@_logFile</code>
+                @if (_snapshot.SkippedLines > 0)
+                {
+                    <br />@($"{_snapshot.SkippedLines} unreadable lines skipped")
+                }
+            </p>
+        </div>
+
+        <div class="col-lg-9">
+            <h2 class="h5">Timeline <span class="text-muted small">(newest first, last @AgentEventReader.DefaultLatest)</span></h2>
+            <table class="table table-sm align-middle timeline">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Event</th>
+                        <th>Tool</th>
+                        <th>Summary</th>
+                        <th>Session</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in _snapshot.Latest)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@e.Timestamp.ToLocalTime().ToString("HH:mm:ss")</td>
+                            <td><span class="badge @EventBadge(e.HookEventName)">@e.HookEventName</span></td>
+                            <td class="text-nowrap">@e.ToolName</td>
+                            <td class="summary"><code>@e.Summary</code></td>
+                            <td class="text-muted small">@e.SessionId?[..Math.Min(8, e.SessionId.Length)]</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    private readonly string _logFile = RepoPaths.AgentLogFile();
+    private readonly CancellationTokenSource _cts = new();
+    private AgentLogSnapshot? _snapshot;
+    private long _lastLength = -1;
+
+    protected override void OnInitialized()
+    {
+        Refresh();
+        _ = PollAsync();
+    }
+
+    private async Task PollAsync()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_cts.Token))
+            {
+                if (Refresh())
+                    await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Page closed.
+        }
+    }
+
+    /// <summary>Re-reads the log only when its size changed. Returns true if there is something new to show.</summary>
+    private bool Refresh()
+    {
+        var length = File.Exists(_logFile) ? new FileInfo(_logFile).Length : 0;
+        if (length == _lastLength)
+            return false;
+
+        _lastLength = length;
+        _snapshot = AgentEventReader.Read(_logFile);
+        return true;
+    }
+
+    private static string KindLabel(ToolKind kind) => kind switch
+    {
+        ToolKind.Edit => "edits (Edit, Write)",
+        ToolKind.Read => "reads (Read, Grep, Glob)",
+        ToolKind.Bash => "bash / shell",
+        _ => "other (MCP, web, …)",
+    };
+
+    private static string EventBadge(string hookEvent) => hookEvent switch
+    {
+        "UserPromptSubmit" => "text-bg-primary",
+        "PreToolUse" => "text-bg-light border",
+        "PostToolUse" => "text-bg-secondary",
+        "Stop" => "text-bg-dark",
+        _ => "text-bg-warning",
+    };
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}
