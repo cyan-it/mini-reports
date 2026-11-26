@@ -83,7 +83,8 @@ How "humans publish" is enforced:
 
 ### Claude Code
 
-`.mcp.json` runs the **built** server dll, so build first:
+`.mcp.json` starts `scripts/mcp-server.ps1`, which runs a temporary **copy** of the built server, so a
+connected Claude never locks `bin` and `dotnet build` / `dotnet test` keep working. Build first:
 
 ```powershell
 dotnet build
@@ -99,8 +100,8 @@ Edit `%APPDATA%\Claude\claude_desktop_config.json` (Windows) and restart Claude 
 {
   "mcpServers": {
     "mini-reports": {
-      "command": "dotnet",
-      "args": ["C:\\Development\\mini-reports\\src\\MiniReports.Mcp\\bin\\Debug\\net11.0\\MiniReports.Mcp.dll"],
+      "command": "pwsh",
+      "args": ["-NoProfile", "-NonInteractive", "-File", "C:\\Development\\mini-reports\\scripts\\mcp-server.ps1"],
       "env": {
         "MINIREPORTS_WEB_URL": "https://localhost:7171"
       }
@@ -109,8 +110,8 @@ Edit `%APPDATA%\Claude\claude_desktop_config.json` (Windows) and restart Claude 
 }
 ```
 
-Adjust the path to your clone. The server finds `data/minireports.db` by walking up from the dll to
-`MiniReports.slnx`; set `MINIREPORTS_DB` to use another file.
+Adjust the path to your clone. The launcher points the server at the repo's `data/minireports.db`;
+set `MINIREPORTS_DB` to use another file.
 
 ## .NET 11 Runtime Async
 
