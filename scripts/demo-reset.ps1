@@ -10,6 +10,7 @@
 param([string] $RepoRoot = (Split-Path -Parent $PSScriptRoot))
 
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)  # ✅/❌ and umlauts also when redirected
 
 $database = if ($env:MINIREPORTS_DB) { $env:MINIREPORTS_DB } else { Join-Path $RepoRoot 'data/minireports.db' }
 $liveLog = Join-Path $RepoRoot '.agent-log/events.jsonl'
