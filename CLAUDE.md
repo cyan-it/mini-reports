@@ -32,7 +32,7 @@ EF Core + SQLite, MCP server (stdio), xUnit.
 ```powershell
 dotnet build
 dotnet test
-dotnet run --project src/MiniReports.Web                 # UI on https://localhost:7180
+dotnet run --project src/MiniReports.Web                 # UI on https://localhost:7171
 dotnet run --project src/MiniReports.Web -- --reset-db   # recreate and re-seed the database
 ```
 

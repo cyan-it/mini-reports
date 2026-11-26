@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MiniReports.Core/MiniReports.Core.csproj" />
+    <Project Path="src/MiniReports.Mcp/MiniReports.Mcp.csproj" />
+    <Project Path="src/MiniReports.Web/MiniReports.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MiniReports.Tests/MiniReports.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="CLAUDE.md" />
+    <File Path="Directory.Build.props" />
+    <File Path="global.json" />
+  </Folder>
+</Solution>

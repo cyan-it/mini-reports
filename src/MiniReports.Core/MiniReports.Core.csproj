@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Publishing is a human-only operation: visible to the web UI and the tests, NOT to MiniReports.Mcp. -->
+    <InternalsVisibleTo Include="MiniReports.Web" />
+    <InternalsVisibleTo Include="MiniReports.Tests" />
+  </ItemGroup>
+
+</Project>
