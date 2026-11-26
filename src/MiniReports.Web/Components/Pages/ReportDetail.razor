@@ -2,51 +2,52 @@
 @inject IDbContextFactory<MiniReportsDbContext> DbFactory
 @inject TimeProvider Time
 
-<PageTitle>@(_report?.Name ?? "Report") – Mini-Reports</PageTitle>
+<PageTitle>@(_report?.Name ?? "Bericht") – Mini-Reports</PageTitle>
 
 @if (_loading)
 {
-    <p><em>Loading…</em></p>
+    <p><em>Wird geladen…</em></p>
 }
 else if (_report is null || _result is null)
 {
-    <h1>Report not found</h1>
-    <p>There is no report with id @Id. <a href="">Back to all reports</a></p>
+    <h1>Bericht nicht gefunden</h1>
+    <p>Es gibt keinen Bericht mit der Id @Id. <a href="">Zurück zu allen Berichten</a></p>
 }
 else
 {
-    <p><a href="">← All reports</a></p>
+    <div class="projector">
+    <p><a href="">← Alle Berichte</a></p>
     <h1>@_report.Name</h1>
     <p class="mb-1"><ReportBadges Report="_report" /></p>
     <p class="text-muted">@_report.Description</p>
 
-    <dl class="row small">
-        <dt class="col-sm-2">Filters</dt>
+    <dl class="row">
+        <dt class="col-sm-2">Filter</dt>
         <dd class="col-sm-10">@DescribeFilters(_report.Filters)</dd>
-        <dt class="col-sm-2">Grouped by</dt>
-        <dd class="col-sm-10">@_report.Grouping</dd>
-        <dt class="col-sm-2">Created</dt>
-        <dd class="col-sm-10">@_report.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm") UTC by @(_report.CreatedBy == Creator.Ai ? "ai" : "human")</dd>
+        <dt class="col-sm-2">Gruppiert nach</dt>
+        <dd class="col-sm-10">@Labels.Grouping(_report.Grouping)</dd>
+        <dt class="col-sm-2">Erstellt</dt>
+        <dd class="col-sm-10">@_report.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm") UTC, erstellt von: @Labels.Creator(_report.CreatedBy)</dd>
         @if (_report.PublishedAtUtc is { } publishedAt)
         {
-            <dt class="col-sm-2">Published</dt>
-            <dd class="col-sm-10">@publishedAt.ToString("yyyy-MM-dd HH:mm") UTC</dd>
+            <dt class="col-sm-2">Veröffentlicht</dt>
+            <dd class="col-sm-10">@publishedAt.ToString("yyyy-MM-dd HH:mm") UTC, veröffentlicht von: @Labels.PublishedBy(_report)</dd>
         }
     </dl>
 
     @if (_report.CanPublish)
     {
         <div class="alert alert-warning d-flex align-items-center gap-3">
-            <span><strong>Draft.</strong> Check the numbers below. Only a human can publish this report.</span>
+            <span><strong>Entwurf.</strong> Zahlen unten prüfen. Nur ein Mensch kann diesen Bericht veröffentlichen.</span>
             @if (!_confirming)
             {
-                <button class="btn btn-primary ms-auto" @onclick="() => _confirming = true">Publish</button>
+                <button class="btn btn-primary ms-auto" @onclick="() => _confirming = true">Veröffentlichen</button>
             }
             else
             {
-                <span class="ms-auto">Publish "@_report.Name"?</span>
-                <button class="btn btn-danger" @onclick="PublishAsync">Yes, publish</button>
-                <button class="btn btn-outline-secondary" @onclick="() => _confirming = false">Cancel</button>
+                <span class="ms-auto">"@_report.Name" wirklich veröffentlichen?</span>
+                <button class="btn btn-danger" @onclick="PublishAsync">Ja, veröffentlichen</button>
+                <button class="btn btn-outline-secondary" @onclick="() => _confirming = false">Abbrechen</button>
             }
         </div>
     }
@@ -57,18 +58,18 @@ else
 
     @if (_result.IsEmpty)
     {
-        <div class="alert alert-secondary">No orders match these filters.</div>
+        <div class="alert alert-secondary">Keine Bestellungen passen zu diesen Filtern.</div>
     }
     else
     {
-        <BarChart Rows="_result.Rows" Title="@($"Total amount (EUR) by {_report.Grouping}")" />
+        <BarChart Rows="_result.Rows" Title="@($"Gesamtbetrag (EUR) nach {Labels.Grouping(_report.Grouping)}")" />
 
-        <table class="table table-sm mt-3" style="max-width: 640px">
+        <table class="table mt-3" style="max-width: 900px">
             <thead>
                 <tr>
-                    <th>@_report.Grouping</th>
-                    <th class="text-end">Orders</th>
-                    <th class="text-end">Total (EUR)</th>
+                    <th>@Labels.Grouping(_report.Grouping)</th>
+                    <th class="text-end">Bestellungen</th>
+                    <th class="text-end">Summe (EUR)</th>
                 </tr>
             </thead>
             <tbody>
@@ -83,13 +84,14 @@ else
             </tbody>
             <tfoot>
                 <tr class="fw-bold">
-                    <td>Total</td>
+                    <td>Gesamt</td>
                     <td class="text-end">@_result.TotalOrderCount</td>
                     <td class="text-end">@_result.TotalAmount.ToString("N2")</td>
                 </tr>
             </tfoot>
         </table>
     }
+    </div>
 }
 
 @code {
@@ -123,9 +125,9 @@ else
             var outcome = await new ReportPublisher(db, Time).PublishAsync(Id);
             _message = outcome switch
             {
-                PublishOutcome.Published => "Published.",
-                PublishOutcome.AlreadyPublished => "This report was already published (maybe in another tab). Nothing changed.",
-                _ => "This report no longer exists.",
+                PublishOutcome.Published => "Veröffentlicht.",
+                PublishOutcome.AlreadyPublished => "Dieser Bericht war schon veröffentlicht (vielleicht in einem anderen Tab). Nichts geändert.",
+                _ => "Diesen Bericht gibt es nicht mehr.",
             };
         }
         await LoadAsync();
@@ -137,14 +139,14 @@ else
         {
             (f.From, f.To) switch
             {
-                (null, null) => "all dates",
-                ({ } from, null) => $"from {from:yyyy-MM-dd}",
-                (null, { } to) => $"until {to:yyyy-MM-dd}",
+                (null, null) => "alle Daten",
+                ({ } from, null) => $"ab {from:yyyy-MM-dd}",
+                (null, { } to) => $"bis {to:yyyy-MM-dd}",
                 ({ } from, { } to) => $"{from:yyyy-MM-dd} – {to:yyyy-MM-dd}",
             },
-            f.Region is { } region ? $"region {region}" : "all regions",
-            f.Category is { } category ? $"category {category}" : "all categories",
-            f.Status is { } status ? $"status {status}" : "all statuses",
+            f.Region is { } region ? $"Region {region}" : "alle Regionen",
+            f.Category is { } category ? $"Kategorie {category}" : "alle Kategorien",
+            f.Status is { } status ? $"Status {Labels.OrderStatus(status)}" : "alle Status",
         };
         return string.Join(", ", parts);
     }

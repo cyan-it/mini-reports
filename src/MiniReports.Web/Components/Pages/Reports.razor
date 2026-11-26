@@ -1,54 +1,138 @@
 @page "/"
 @page "/reports"
 @inject IDbContextFactory<MiniReportsDbContext> DbFactory
+@inject TimeProvider Time
+@implements IDisposable
 
-<PageTitle>Reports – Mini-Reports</PageTitle>
+<PageTitle>Berichte – Mini-Reports</PageTitle>
 
-<div class="d-flex align-items-center gap-3 mb-3">
-    <h1 class="mb-0">Reports</h1>
-    <button class="btn btn-outline-secondary btn-sm" @onclick="LoadAsync">Refresh</button>
+<div class="projector">
+    <div class="d-flex align-items-center gap-3 mb-3">
+        <h1 class="mb-0">Berichte</h1>
+        <span class="text-body-secondary fs-6">aktualisiert alle 2 s</span>
+    </div>
+
+    @if (_message is not null)
+    {
+        <div class="alert alert-info">@_message</div>
+    }
+
+    @if (_reports is null)
+    {
+        <p><em>Wird geladen…</em></p>
+    }
+    else
+    {
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Gruppierung</th>
+                    <th>Erstellt (UTC)</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var report in _reports)
+                {
+                    <tr @key="report.Id" class="@(IsNewAiDraft(report) ? "report-row-new" : "")">
+                        <td>
+                            <a href="reports/@report.Id">@report.Name</a>
+                            <div class="small text-body-secondary">@report.Description</div>
+                        </td>
+                        <td>
+                            <ReportBadges Report="report" />
+                            @if (Labels.PublishedBy(report) is { } publishedBy)
+                            {
+                                <div class="small text-body-secondary">veröffentlicht von: @publishedBy</div>
+                            }
+                        </td>
+                        <td>@Labels.Grouping(report.Grouping)</td>
+                        <td class="text-nowrap">@report.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td class="text-nowrap">
+                            @if (report.CanPublish)
+                            {
+                                @if (_confirmingId != report.Id)
+                                {
+                                    <button class="btn btn-primary" @onclick="() => _confirmingId = report.Id">Veröffentlichen</button>
+                                }
+                                else
+                                {
+                                    <span class="me-2">Wirklich veröffentlichen?</span>
+                                    <button class="btn btn-danger" @onclick="() => PublishAsync(report.Id)">Ja, veröffentlichen</button>
+                                    <button class="btn btn-outline-secondary" @onclick="() => _confirmingId = null">Abbrechen</button>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
 </div>
 
-@if (_reports is null)
-{
-    <p><em>Loading…</em></p>
-}
-else
-{
-    <table class="table table-hover align-middle">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Status / created by</th>
-                <th>Grouping</th>
-                <th>Created (UTC)</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var report in _reports)
-            {
-                <tr>
-                    <td>
-                        <a href="reports/@report.Id">@report.Name</a>
-                        <div class="small text-muted">@report.Description</div>
-                    </td>
-                    <td><ReportBadges Report="report" /></td>
-                    <td>@report.Grouping</td>
-                    <td class="text-nowrap">@report.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-
 @code {
+    private readonly CancellationTokenSource _cts = new();
     private IReadOnlyList<ReportDefinition>? _reports;
+    private HashSet<int>? _initialIds;
+    private int? _confirmingId;
+    private string? _message;
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        _initialIds = _reports!.Select(r => r.Id).ToHashSet();
+        _ = PollAsync();
+    }
+
+    // AI drafts that were not there when the page opened light up once (the live MCP moment).
+    private bool IsNewAiDraft(ReportDefinition report) =>
+        Labels.IsAiDraft(report) && _initialIds is not null && !_initialIds.Contains(report.Id);
 
     private async Task LoadAsync()
     {
         await using var db = await DbFactory.CreateDbContextAsync();
         _reports = await new ReportService(db).ListAsync();
+    }
+
+    private async Task PollAsync()
+    {
+        // The MCP server is another process writing to the same SQLite file, so polling is the simplest way to see its drafts.
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_cts.Token))
+            {
+                await LoadAsync();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Page closed.
+        }
+    }
+
+    private async Task PublishAsync(int id)
+    {
+        _confirmingId = null;
+        await using (var db = await DbFactory.CreateDbContextAsync())
+        {
+            var outcome = await new ReportPublisher(db, Time).PublishAsync(id);
+            _message = outcome switch
+            {
+                PublishOutcome.Published => "Veröffentlicht.",
+                PublishOutcome.AlreadyPublished => "Dieser Bericht war schon veröffentlicht (vielleicht in einem anderen Tab). Nichts geändert.",
+                _ => "Diesen Bericht gibt es nicht mehr.",
+            };
+        }
+        await LoadAsync();
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
     }
 }
