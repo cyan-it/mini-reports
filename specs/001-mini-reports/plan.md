@@ -139,8 +139,13 @@ tests/
      where `url` points to `https://localhost:<port>/reports/{id}` (port from config,
      default matching `launchSettings.json`). Validation failures throw `McpException` → error result
      with a message listing valid values.
-   - `.mcp.json`: `dotnet run --project src/MiniReports.Mcp --no-build`. `--no-build` keeps build
-     output off stdout; README says "run `dotnet build` first".
+   - `.mcp.json`: `dotnet src/MiniReports.Mcp/bin/Debug/net11.0/MiniReports.Mcp.dll`. Running the built
+     dll (instead of `dotnet run`) starts faster and can never print build output to stdout;
+     README says "run `dotnet build` first".
+   - *Found during implementation*: invalid enum values (e.g. region "Atlantis") fail inside the SDK's
+     JSON binding and reach the AI only as "An error occurred invoking ...". `EnumArgumentFilter`
+     (a call-tool filter) checks enum arguments first and returns "Unknown region 'Atlantis'. Valid
+     values: North, South, East, West." The schema still lists the values as a JSON `enum`.
 
 8. **Flight Recorder.**
    - Hook config in `.claude/settings.json`: matcher `*` for Pre/PostToolUse, plus UserPromptSubmit

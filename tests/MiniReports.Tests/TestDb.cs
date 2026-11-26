@@ -11,6 +11,9 @@ public sealed class TestDb : IDisposable
 
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
 
+    /// <summary>The open connection, for code that configures its own DbContext (e.g. the MCP server).</summary>
+    public SqliteConnection Connection => _connection;
+
     public TestDb(bool seed = true)
     {
         _connection.Open();
