@@ -70,8 +70,12 @@ public static class ReportTools
         ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false, UseStructuredContent = true)]
     [Description("Creates a NEW report definition as a Draft, marked as created by ai. It does not change or overwrite " +
                  "anything existing. A draft is not visible as an official report until a human reviews and publishes it " +
-                 "in the web UI; you cannot publish it yourself. Each call creates another draft, so check " +
-                 "list_report_definitions first to avoid duplicates. Returns the new id and the URL the human should open.")]
+                 "in the web UI; you cannot publish it yourself. Each call creates another draft, so call it once per " +
+                 "requested report. One call is enough: you do not need to run or list reports first. " +
+                 "Mapping a request like \"Umsatz Q3 nach Region\" / \"revenue Q3 by region\": " +
+                 "Q1-Q4 without a year means the most recent such quarter that has already ended (e.g. Q3 2026 = " +
+                 "from 2026-07-01 to 2026-09-30). Revenue (\"Umsatz\") means status Completed. \"nach Region\" / " +
+                 "\"by region\" means grouping Region. Returns the new id and the URL the human should open.")]
     public static async Task<DraftCreated> CreateReportDraft(
         ReportService reports,
         WebUi web,

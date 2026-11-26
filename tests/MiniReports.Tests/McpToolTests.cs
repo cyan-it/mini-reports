@@ -134,6 +134,17 @@ public sealed class McpToolTests : IAsyncLifetime
         Assert.Contains("human", description, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public async Task Draft_tool_description_explains_quarters_revenue_and_one_call()
+    {
+        // The live demo prompt is "Erstelle einen Bericht: Umsatz Q3 nach Region". The model must get this right in one call.
+        var description = (await ListToolsAsync()).Single(t => t.Name == "create_report_draft").Description!;
+
+        Assert.Contains("Q1-Q4 without a year means the most recent such quarter that has already ended", description);
+        Assert.Contains("Revenue (\"Umsatz\") means status Completed", description);
+        Assert.Contains("One call is enough", description);
+    }
+
     private static void AssertPropertiesDescribed(string tool, JsonElement schema)
     {
         if (!schema.TryGetProperty("properties", out var properties))
@@ -228,6 +239,30 @@ public sealed class McpToolTests : IAsyncLifetime
         Assert.Equal(Creator.Ai, stored.CreatedBy);
         Assert.Equal(new DateOnly(2026, 7, 1), stored.Filters.From);
         Assert.Equal(OrderStatus.Completed, stored.Filters.Status);
+    }
+
+    [Fact]
+    public async Task Q3_revenue_by_region_draft_covers_only_completed_q3_orders()
+    {
+        var (_, created) = await CallAsync("create_report_draft", new()
+        {
+            ["name"] = "Umsatz Q3 2026 nach Region",
+            ["filters"] = new { from = "2026-07-01", to = "2026-09-30", status = "Completed" },
+            ["grouping"] = "Region",
+        });
+
+        var (_, result) = await CallAsync("get_report_result", new() { ["reportId"] = created.GetProperty("id").GetInt32() });
+
+        using var db = _testDb.CreateContext();
+        var expected = db.Orders
+            .Where(o => o.Status == OrderStatus.Completed && o.OrderDate >= new DateOnly(2026, 7, 1) && o.OrderDate <= new DateOnly(2026, 9, 30))
+            .AsEnumerable()
+            .GroupBy(o => o.Region.ToString())
+            .ToDictionary(g => g.Key, g => g.Sum(o => o.Amount));
+        var rows = result.GetProperty("rows").EnumerateArray()
+            .ToDictionary(r => r.GetProperty("group").GetString()!, r => r.GetProperty("totalAmountEur").GetDecimal());
+        Assert.Equal(expected.OrderBy(e => e.Key), rows.OrderBy(r => r.Key));
+        Assert.Equal(4, rows.Count);
     }
 
     [Fact]
