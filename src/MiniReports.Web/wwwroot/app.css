@@ -58,3 +58,255 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+/* ---------- Links follow the color mode ---------- */
+a, .btn-link {
+    color: var(--bs-link-color);
+}
+
+/* ---------- Projector: legible from the back of the room ---------- */
+.projector {
+    font-size: 1.35rem;
+}
+
+.projector h1 {
+    font-size: 2.6rem;
+    font-weight: 700;
+}
+
+.projector code {
+    font-size: 0.85em;
+}
+
+.talk-layout {
+    padding: 1.5rem 2.5rem 3rem;
+}
+
+.talk-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 3px solid var(--bs-border-color);
+    padding-bottom: 0.75rem;
+}
+
+.talk-tab {
+    font-size: 1.9rem;
+    font-weight: 700;
+    padding: 0.5rem 1.5rem;
+    border-radius: 0.75rem;
+    text-decoration: none;
+    color: var(--bs-body-color);
+    border: 3px solid var(--bs-border-color);
+}
+
+.talk-tab.active {
+    background: var(--bs-primary);
+    border-color: var(--bs-primary);
+    color: #fff;
+}
+
+.talk-hint {
+    margin-left: auto;
+    color: var(--bs-secondary-color);
+    font-size: 1rem;
+}
+
+.talk-hint + .talk-hint {
+    margin-left: 1rem;
+}
+
+.markdown {
+    max-width: 70rem;
+    line-height: 1.5;
+}
+
+.markdown table {
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+}
+
+.markdown th, .markdown td {
+    border: 1px solid var(--bs-border-color);
+    padding: 0.3rem 0.8rem;
+}
+
+/* ---------- Review severities: text badge + colored border, not color alone ---------- */
+.severity-badge {
+    display: inline-block;
+    padding: 0.15em 0.6em;
+    border-radius: 0.4em;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.severity-blocker { background: #b42318; }
+.severity-major { background: #b54708; }
+.severity-minor { background: #175cd3; }
+
+.review-counts {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    font-size: 1.6rem;
+}
+
+.markdown .finding {
+    margin-bottom: 0.75rem;
+    padding: 0.4rem 0.8rem;
+    border-left: 0.5rem solid;
+    border-radius: 0.25rem;
+    background: var(--bs-tertiary-bg);
+}
+
+.markdown .finding-blocker { border-left-color: #b42318; }
+.markdown .finding-major { border-left-color: #b54708; }
+.markdown .finding-minor { border-left-color: #175cd3; }
+
+/* ---------- Flight Recorder ---------- */
+.run-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem;
+}
+
+.run-tile {
+    border: 2px solid var(--bs-border-color);
+    border-top: 0.5rem solid var(--bs-secondary-color);
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    background: var(--bs-body-bg);
+}
+
+.run-tile .value {
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.run-tile .label {
+    font-size: 1.1rem;
+    color: var(--bs-secondary-color);
+}
+
+.run-tile.cat-read { border-top-color: var(--cat-read); }
+.run-tile.cat-edit { border-top-color: var(--cat-edit); }
+.run-tile.cat-shell { border-top-color: var(--cat-shell); }
+.run-tile.cat-green { border-top-color: var(--cat-pass); }
+
+:root {
+    --cat-read: #1d4ed8;
+    --cat-edit: #6d28d9;
+    --cat-shell: #a16207;
+    --cat-other: #4b5563;
+    --cat-prompt: #0f766e;
+    --cat-pass: #15803d;
+    --cat-fail: #b91c1c;
+    --cat-stop: #374151;
+}
+
+.run-timeline .timeline-item {
+    display: grid;
+    grid-template-columns: 6.5rem 10rem 14rem 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.35rem 0.75rem;
+    border-left: 0.5rem solid var(--cat-other);
+    border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+
+.run-timeline .time {
+    font-variant-numeric: tabular-nums;
+    color: var(--bs-secondary-color);
+}
+
+.run-timeline .category-label {
+    justify-self: start;
+    padding: 0.1em 0.6em;
+    border-radius: 0.4em;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.85em;
+    background: var(--cat-other);
+}
+
+.run-timeline .tool {
+    overflow-wrap: anywhere;
+}
+
+.run-timeline .summary {
+    overflow-wrap: anywhere;
+    color: var(--bs-body-color);
+}
+
+.cat-read { border-left-color: var(--cat-read) !important; }
+.cat-edit { border-left-color: var(--cat-edit) !important; }
+.cat-shell { border-left-color: var(--cat-shell) !important; }
+.cat-prompt { border-left-color: var(--cat-prompt) !important; }
+.cat-pass { border-left-color: var(--cat-pass) !important; }
+.cat-fail { border-left-color: var(--cat-fail) !important; }
+.cat-stop { border-left-color: var(--cat-stop) !important; }
+
+.cat-read .category-label { background: var(--cat-read); }
+.cat-edit .category-label { background: var(--cat-edit); }
+.cat-shell .category-label { background: var(--cat-shell); }
+.cat-prompt .category-label { background: var(--cat-prompt); }
+.cat-pass .category-label { background: var(--cat-pass); }
+.cat-fail .category-label { background: var(--cat-fail); }
+.cat-stop .category-label { background: var(--cat-stop); }
+
+/* ---------- "Just arrived" highlights (CSS only; @key makes them run once per new row) ---------- */
+@keyframes flash-new {
+    from { background-color: rgba(250, 204, 21, 0.55); }
+    to { background-color: transparent; }
+}
+
+.run-timeline .is-new {
+    animation: flash-new 3s ease-out;
+}
+
+.report-row-new > td {
+    animation: flash-new 5s ease-out;
+}
+
+/* ---------- Report list ---------- */
+.badge-ai-draft {
+    background: #6d28d9;
+    color: #fff;
+    font-size: 1em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .run-timeline .is-new, .report-row-new > td {
+        animation: none;
+        outline: 3px solid #facc15;
+    }
+}
+
+/* ---------- Blazor error bar (shared by both layouts) ---------- */
+#blazor-error-ui {
+    color-scheme: light only;
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
