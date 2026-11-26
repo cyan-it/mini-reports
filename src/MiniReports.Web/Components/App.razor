@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 
 <head>
     <meta charset="utf-8" />
@@ -9,6 +9,15 @@
     <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["MiniReports.Web.styles.css"]" />
+    <script>
+        // Follow the OS light/dark setting with Bootstrap 5.3 color modes.
+        (() => {
+            const dark = matchMedia('(prefers-color-scheme: dark)');
+            const apply = () => document.documentElement.dataset.bsTheme = dark.matches ? 'dark' : 'light';
+            apply();
+            dark.addEventListener('change', apply);
+        })();
+    </script>
     <ImportMap />
     <link rel="icon" type="image/png" href="favicon.png" />
     <HeadOutlet @rendermode="InteractiveServer" />
@@ -18,6 +27,7 @@
     <Routes @rendermode="InteractiveServer" />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="@Assets["talk.js"]"></script>
 </body>
 
 </html>

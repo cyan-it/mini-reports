@@ -21,7 +21,11 @@ public static class TalkDocuments
     public const string ReviewPath = "specs/002-demo-feature/review.md";
 
     // Only repo files at fixed paths are rendered; raw HTML is still disabled so nothing in them can inject markup.
-    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().DisableHtml().Build();
+    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
+        .UseAdvancedExtensions()
+        .UseSoftlineBreakAsHardlineBreak() // spec headers are one "**Key**: value" per line
+        .DisableHtml()
+        .Build();
 
     public static TalkDocument Load(string relativePath) =>
         Load(RepoPaths.FindRoot(AppContext.BaseDirectory), relativePath);

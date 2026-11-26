@@ -1,0 +1,80 @@
+@page "/talk"
+@layout TalkLayout
+@using MiniReports.Web.Talk
+
+<PageTitle>Talk Mode – Mini-Reports</PageTitle>
+
+<div class="projector">
+    <nav class="talk-tabs" aria-label="Talk-Abschnitte">
+        @foreach (var (number, title) in Tabs)
+        {
+            <a href="talk?tab=@number" data-talk-tab="@number"
+               class="talk-tab @(number == ActiveTab ? "active" : "")"
+               aria-current="@(number == ActiveTab ? "page" : null)">@number · @title</a>
+        }
+        <span class="talk-hint">Tasten 1 · 2 · 3</span>
+        <a class="talk-hint" href="">← App</a>
+    </nav>
+
+    <section class="talk-body">
+        @switch (ActiveTab)
+        {
+            case 1:
+                @if (_spec is { Exists: true })
+                {
+                    <article class="markdown">@((MarkupString)TalkDocuments.RenderMarkdown(_spec.Markdown))</article>
+                }
+                else
+                {
+                    <MissingFile Path="@TalkDocuments.SpecPath" />
+                }
+                break;
+
+            case 2:
+                @if (_review is { Exists: true })
+                {
+                    var rendered = TalkDocuments.RenderReview(_review.Markdown);
+                    @if (rendered.Counts is { } counts)
+                    {
+                        <div class="review-counts" aria-label="Befunde">
+                            <span class="severity-badge severity-blocker">@counts.Blockers Blocker</span>
+                            <span class="severity-badge severity-major">@counts.Major Major</span>
+                            <span class="severity-badge severity-minor">@counts.Minor Minor</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="review-counts text-body-secondary">Befunde: –</div>
+                    }
+                    <article class="markdown review">@((MarkupString)rendered.Html)</article>
+                }
+                else
+                {
+                    <MissingFile Path="@TalkDocuments.ReviewPath" />
+                }
+                break;
+
+            default:
+                <AgentRunView Compact="true" />
+                break;
+        }
+    </section>
+</div>
+
+@code {
+    private static readonly (int Number, string Title)[] Tabs = [(1, "Spec"), (2, "Review"), (3, "Agent Loop")];
+
+    [SupplyParameterFromQuery(Name = "tab")] public int? Tab { get; set; }
+
+    private int ActiveTab => Tab is 1 or 2 or 3 ? Tab.Value : 1;
+
+    private TalkDocument? _spec;
+    private TalkDocument? _review;
+
+    // Re-read on every tab switch, so a review written during the talk shows up without a restart.
+    protected override void OnParametersSet()
+    {
+        _spec = TalkDocuments.Load(TalkDocuments.SpecPath);
+        _review = TalkDocuments.Load(TalkDocuments.ReviewPath);
+    }
+}
