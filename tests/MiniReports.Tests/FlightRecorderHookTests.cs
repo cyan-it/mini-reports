@@ -16,15 +16,17 @@ public sealed class FlightRecorderHookTests : IDisposable
 
     private string LogFile => Path.Combine(_projectDir, ".agent-log", "events.jsonl");
 
-    private int RunHook(string stdin)
+    private int RunHook(string stdin) =>
+        RunHook(stdin, new ProcessStartInfo("pwsh", ["-NoProfile", "-NonInteractive", "-File", Script]));
+
+    private int RunHook(string stdin, ProcessStartInfo start)
     {
-        var start = new ProcessStartInfo("pwsh", ["-NoProfile", "-NonInteractive", "-File", Script])
-        {
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-        };
+        start.RedirectStandardInput = true;
+        start.RedirectStandardOutput = true;
+        start.RedirectStandardError = true;
+        start.UseShellExecute = false;
+        // Claude Code sends UTF-8 on stdin, whatever the console code page is.
+        start.StandardInputEncoding = new System.Text.UTF8Encoding(false);
         start.Environment["CLAUDE_PROJECT_DIR"] = _projectDir;
 
         using var process = Process.Start(start)!;
@@ -74,6 +76,15 @@ public sealed class FlightRecorderHookTests : IDisposable
         var line = Assert.Single(File.ReadAllLines(LogFile));
         Assert.True(line.Length < 1000, $"line is {line.Length} chars");
         Assert.Equal("src/Big.cs", JsonDocument.Parse(line).RootElement.GetProperty("summary").GetString());
+    }
+
+    [PwshFact]
+    public void Non_ascii_text_survives_as_utf8()
+    {
+        // The real bug only shows in a console with a legacy code page (e.g. chcp 850), which the test host doesn't have.
+        RunHook(Payload(new { session_id = "s", hook_event_name = "UserPromptSubmit", prompt = "Umsatz für Q3 – Größe 🤖" }));
+
+        Assert.Equal("Umsatz für Q3 – Größe 🤖", Assert.Single(LoggedEvents()).GetProperty("summary").GetString());
     }
 
     [PwshFact]

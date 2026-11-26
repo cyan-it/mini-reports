@@ -42,7 +42,9 @@ function Get-TestOutcome($hookEvent) {
 }
 
 try {
-    $hookEvent = [Console]::In.ReadToEnd() | ConvertFrom-Json
+    # Claude Code sends UTF-8; [Console]::In would decode with the console code page (e.g. 850) and garble umlauts.
+    $stdin = [IO.StreamReader]::new([Console]::OpenStandardInput(), [Text.UTF8Encoding]::new($false))
+    $hookEvent = $stdin.ReadToEnd() | ConvertFrom-Json
 
     $record = [ordered]@{
         ts              = [DateTime]::UtcNow.ToString('o')
