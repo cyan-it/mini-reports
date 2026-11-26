@@ -2,8 +2,8 @@
   "mcpServers": {
     "mini-reports": {
       "type": "stdio",
-      "command": "dotnet",
-      "args": ["src/MiniReports.Mcp/bin/Debug/net11.0/MiniReports.Mcp.dll"]
+      "command": "pwsh",
+      "args": ["-NoProfile", "-NonInteractive", "-File", "scripts/mcp-server.ps1"]
     }
   }
 }
