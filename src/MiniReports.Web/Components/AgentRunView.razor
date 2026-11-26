@@ -1,0 +1,177 @@
+@* Agent Flight Recorder: big tiles and a colored timeline, for the recorded demo run or the live agent log.
+   Used full size on /flight-recorder and compact on /talk (tab 3). *@
+@using MiniReports.Core.AgentLog
+@implements IDisposable
+
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <div class="btn-group source-switch" role="group" aria-label="Quelle">
+        <button class="btn @(_live ? "btn-outline-primary" : "btn-primary")" @onclick="() => SwitchSource(live: false)">
+            Aufgezeichneter Lauf
+        </button>
+        <button class="btn @(_live ? "btn-primary" : "btn-outline-primary")" @onclick="() => SwitchSource(live: true)">
+            Live
+        </button>
+    </div>
+    <span class="text-body-secondary">
+        @(_live ? "aktualisiert alle 2 s" : "aufgezeichnet") · <code>@RelativeFile</code>
+    </span>
+    @if (Compact)
+    {
+        <a class="ms-auto" href="flight-recorder">Vollansicht öffnen →</a>
+    }
+</div>
+
+@if (_snapshot is null || !_snapshot.FileExists || _snapshot.TotalEvents == 0)
+{
+    <div class="alert alert-secondary fs-5">
+        @if (_live)
+        {
+            <text>Noch keine Live-Ereignisse. Starte Claude Code in diesem Repo; die Hooks schreiben nach <code>@RelativeFile</code>.</text>
+        }
+        else
+        {
+            <text>Kein aufgezeichneter Lauf vorhanden: <code>@RelativeFile</code> fehlt oder ist leer.
+            Er wird aus einer Claude-Code-Sitzung (<code>.agent-log/events.jsonl</code>) kopiert.</text>
+        }
+    </div>
+}
+else
+{
+    var s = _snapshot.Summary;
+    <div class="run-tiles mb-4">
+        <div class="run-tile"><div class="value">@s.ToolCalls</div><div class="label">Tool-Aufrufe</div></div>
+        <div class="run-tile cat-read"><div class="value">@s.Reads</div><div class="label">Lesen</div></div>
+        <div class="run-tile cat-edit"><div class="value">@s.Edits</div><div class="label">Bearbeiten</div></div>
+        <div class="run-tile cat-shell">
+            <div class="value">@s.ShellCalls</div>
+            <div class="label">Shell / Tests <span class="d-block small">davon @s.TestRuns Testläufe</span></div>
+        </div>
+        <div class="run-tile"><div class="value">@FormatDuration(s.Duration)</div><div class="label">Dauer</div></div>
+        <div class="run-tile cat-green"><div class="value">@s.RedToGreen</div><div class="label">Rot → Grün</div></div>
+    </div>
+
+    <h2 class="h4">Zeitachse <span class="text-body-secondary fs-6">(neueste zuerst)</span></h2>
+    <ol class="run-timeline list-unstyled">
+        @foreach (var e in TimelineEvents())
+        {
+            var category = CategoryOf(e);
+            <li @key="e" class="timeline-item cat-@category @(_newEvents.Contains(e) ? "is-new" : "")">
+                <span class="time">@e.Timestamp.ToLocalTime().ToString("HH:mm:ss")</span>
+                <span class="category-label">@CategoryLabel(category)</span>
+                <span class="tool">@ToolLabel(e)</span>
+                <code class="summary">@e.Summary</code>
+            </li>
+        }
+    </ol>
+    @if (_snapshot.SkippedLines > 0)
+    {
+        <p class="small text-body-secondary">@_snapshot.SkippedLines unlesbare Zeilen übersprungen.</p>
+    }
+}
+
+@code {
+    /// <summary>Compact: fewer timeline rows and a link to the full page (Talk Mode tab 3).</summary>
+    [Parameter] public bool Compact { get; set; }
+
+    private readonly CancellationTokenSource _cts = new();
+    private bool _live;
+    private AgentLogSnapshot? _snapshot;
+    private HashSet<AgentEvent> _newEvents = [];
+    private long _lastLength = -1;
+
+    private string LogFile => _live ? RepoPaths.AgentLogFile() : RepoPaths.RecordedRunFile();
+    private string RelativeFile => _live ? ".agent-log/events.jsonl" : "demo/recorded-run.jsonl";
+
+    protected override void OnInitialized()
+    {
+        Refresh(highlightNew: false);
+        _ = PollAsync();
+    }
+
+    private void SwitchSource(bool live)
+    {
+        if (_live == live)
+            return;
+        _live = live;
+        _lastLength = -1;
+        Refresh(highlightNew: false);
+    }
+
+    private async Task PollAsync()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_cts.Token))
+            {
+                // The recorded run is static: only the live log is polled, and only there new events light up.
+                if (_live && Refresh(highlightNew: true))
+                    await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Page closed.
+        }
+    }
+
+    /// <summary>Re-reads the log only when its size changed. Returns true if there is something new to show.</summary>
+    private bool Refresh(bool highlightNew)
+    {
+        var file = LogFile;
+        var length = File.Exists(file) ? new FileInfo(file).Length : 0;
+        if (length == _lastLength)
+            return false;
+
+        var previous = _snapshot?.Latest.ToHashSet() ?? [];
+        _lastLength = length;
+        _snapshot = AgentEventReader.Read(file);
+        _newEvents = highlightNew ? _snapshot.Latest.Where(e => !previous.Contains(e)).ToHashSet() : [];
+        return true;
+    }
+
+    /// <summary>Prompts, tool calls (Pre events, so each call shows once), test results and stops.</summary>
+    private IEnumerable<AgentEvent> TimelineEvents() =>
+        _snapshot!.Latest
+            .Where(e => e.HookEventName is "UserPromptSubmit" or "PreToolUse" or "Stop" || e.TestOutcome is not null)
+            .Take(Compact ? 15 : 200);
+
+    private static string CategoryOf(AgentEvent e) => e switch
+    {
+        { TestOutcome: "passed" } => "pass",
+        { TestOutcome: "failed" } => "fail",
+        { HookEventName: "UserPromptSubmit" } => "prompt",
+        { HookEventName: "Stop" } => "stop",
+        { ToolName: { } tool } => AgentEventReader.KindOf(tool) switch
+        {
+            ToolKind.Read => "read",
+            ToolKind.Edit => "edit",
+            ToolKind.Bash => "shell",
+            _ => "other",
+        },
+        _ => "other",
+    };
+
+    private static string CategoryLabel(string category) => category switch
+    {
+        "pass" => "✅ Tests grün",
+        "fail" => "❌ Tests rot",
+        "prompt" => "💬 Prompt",
+        "stop" => "⏹ Fertig",
+        "read" => "Lesen",
+        "edit" => "Bearbeiten",
+        "shell" => "Shell",
+        _ => "Sonstiges",
+    };
+
+    private static string ToolLabel(AgentEvent e) => e.ToolName is { } tool && e.HookEventName == "PreToolUse" ? tool : "";
+
+    private static string FormatDuration(TimeSpan d) =>
+        d.TotalHours >= 1 ? d.ToString(@"h\:mm\:ss") : d.ToString(@"mm\:ss");
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}
