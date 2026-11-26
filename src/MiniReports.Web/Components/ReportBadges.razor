@@ -1,0 +1,9 @@
+@* Status and creator badges. Text, not just color, carries the meaning. *@
+<span class="badge @(Report.Status == ReportStatus.Draft ? "text-bg-warning" : "text-bg-success")">@Report.Status</span>
+<span class="badge @(Report.CreatedBy == Creator.Ai ? "text-bg-info" : "text-bg-secondary")" title="Created by">
+    @(Report.CreatedBy == Creator.Ai ? "🤖 ai" : "👤 human")
+</span>
+
+@code {
+    [Parameter, EditorRequired] public required ReportDefinition Report { get; set; }
+}

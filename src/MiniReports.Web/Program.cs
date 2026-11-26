@@ -1,18 +1,34 @@
+using Microsoft.EntityFrameworkCore;
+using MiniReports.Core.Data;
 using MiniReports.Web.Components;
+
+// "--reset-db" deletes the database and seeds it again before the app starts.
+var resetDb = args.Contains("--reset-db");
+args = args.Where(a => a != "--reset-db").ToArray();
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+var databaseFile = RepoPaths.DatabaseFile();
+builder.Services.AddDbContextFactory<MiniReportsDbContext>(options => options.UseSqlite($"Data Source={databaseFile}"));
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+using (var db = MiniReportsDbContext.Open(databaseFile))
+{
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    if (resetDb)
+        MiniReportsDatabase.Reset(db, today);
+    else
+        MiniReportsDatabase.EnsureReady(db, today);
+}
+app.Logger.LogInformation("Database: {DatabaseFile}{Reset}", databaseFile, resetDb ? " (reset and re-seeded)" : "");
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);

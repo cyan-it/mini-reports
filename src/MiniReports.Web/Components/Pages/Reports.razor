@@ -1,0 +1,54 @@
+@page "/"
+@page "/reports"
+@inject IDbContextFactory<MiniReportsDbContext> DbFactory
+
+<PageTitle>Reports – Mini-Reports</PageTitle>
+
+<div class="d-flex align-items-center gap-3 mb-3">
+    <h1 class="mb-0">Reports</h1>
+    <button class="btn btn-outline-secondary btn-sm" @onclick="LoadAsync">Refresh</button>
+</div>
+
+@if (_reports is null)
+{
+    <p><em>Loading…</em></p>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Status / created by</th>
+                <th>Grouping</th>
+                <th>Created (UTC)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var report in _reports)
+            {
+                <tr>
+                    <td>
+                        <a href="reports/@report.Id">@report.Name</a>
+                        <div class="small text-muted">@report.Description</div>
+                    </td>
+                    <td><ReportBadges Report="report" /></td>
+                    <td>@report.Grouping</td>
+                    <td class="text-nowrap">@report.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private IReadOnlyList<ReportDefinition>? _reports;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        _reports = await new ReportService(db).ListAsync();
+    }
+}

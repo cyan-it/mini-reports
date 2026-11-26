@@ -1,0 +1,45 @@
+@* Horizontal bar chart in plain SVG: one series, bars anchored at the baseline,
+   rounded only at the data end, hover a row to see its exact value. *@
+@{
+    var max = Rows.Count == 0 ? 0 : Rows.Max(r => r.TotalAmount);
+    var height = Rows.Count * RowHeight;
+}
+<svg class="bar-chart" viewBox="0 0 @Width @height" width="100%" role="img" aria-label="@Title">
+    <title>@Title</title>
+    @for (var i = 0; i < Rows.Count; i++)
+    {
+        var row = Rows[i];
+        var y = i * RowHeight;
+        var barWidth = max == 0 ? 0 : (double)(row.TotalAmount / max) * BarArea;
+        <g class="bar-row">
+            <title>@row.Key: @row.TotalAmount.ToString("N2") EUR (@row.OrderCount orders)</title>
+            <rect class="hit" x="0" y="@y" width="@Width" height="@RowHeight" />
+            <text x="@(LabelWidth - 8)" y="@(y + RowHeight / 2)" text-anchor="end" dominant-baseline="middle">@row.Key</text>
+            <path class="bar" d="@BarPath(LabelWidth, y + Gap, barWidth, RowHeight - 2 * Gap)" />
+        </g>
+    }
+    <line class="baseline" x1="@LabelWidth" y1="0" x2="@LabelWidth" y2="@height" />
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public required IReadOnlyList<ReportRow> Rows { get; set; }
+    [Parameter] public string Title { get; set; } = "Total amount per group";
+
+    private const int Width = 640;
+    private const int LabelWidth = 170;
+    private const int BarArea = Width - LabelWidth - 10;
+    private const int RowHeight = 26;
+    private const int Gap = 4;
+    private const double Radius = 4;
+
+    // A bar with square corners at the baseline and 4px rounded corners at the data end.
+    private static string BarPath(double x, double y, double width, double height)
+    {
+        if (width <= 0) return "";
+        var r = Math.Min(Radius, width);
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        return string.Format(inv,
+            "M{0},{1} H{2} A{3},{3} 0 0 1 {4},{5} V{6} A{3},{3} 0 0 1 {2},{7} H{0} Z",
+            x, y, x + width - r, r, x + width, y + r, y + height - r, y + height);
+    }
+}

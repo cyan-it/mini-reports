@@ -1,0 +1,25 @@
+.bar-chart {
+    max-width: 640px;
+    font-size: 12px;
+}
+
+.bar-chart text {
+    fill: #52514e;
+}
+
+.bar {
+    fill: #2a78d6;
+}
+
+.hit {
+    fill: transparent;
+}
+
+.bar-row:hover .hit {
+    fill: #f0efec;
+}
+
+.baseline {
+    stroke: #c3c2b7;
+    stroke-width: 1;
+}

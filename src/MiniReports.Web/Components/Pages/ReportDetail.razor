@@ -1,0 +1,151 @@
+@page "/reports/{Id:int}"
+@inject IDbContextFactory<MiniReportsDbContext> DbFactory
+@inject TimeProvider Time
+
+<PageTitle>@(_report?.Name ?? "Report") – Mini-Reports</PageTitle>
+
+@if (_loading)
+{
+    <p><em>Loading…</em></p>
+}
+else if (_report is null || _result is null)
+{
+    <h1>Report not found</h1>
+    <p>There is no report with id @Id. <a href="">Back to all reports</a></p>
+}
+else
+{
+    <p><a href="">← All reports</a></p>
+    <h1>@_report.Name</h1>
+    <p class="mb-1"><ReportBadges Report="_report" /></p>
+    <p class="text-muted">@_report.Description</p>
+
+    <dl class="row small">
+        <dt class="col-sm-2">Filters</dt>
+        <dd class="col-sm-10">@DescribeFilters(_report.Filters)</dd>
+        <dt class="col-sm-2">Grouped by</dt>
+        <dd class="col-sm-10">@_report.Grouping</dd>
+        <dt class="col-sm-2">Created</dt>
+        <dd class="col-sm-10">@_report.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm") UTC by @(_report.CreatedBy == Creator.Ai ? "ai" : "human")</dd>
+        @if (_report.PublishedAtUtc is { } publishedAt)
+        {
+            <dt class="col-sm-2">Published</dt>
+            <dd class="col-sm-10">@publishedAt.ToString("yyyy-MM-dd HH:mm") UTC</dd>
+        }
+    </dl>
+
+    @if (_report.CanPublish)
+    {
+        <div class="alert alert-warning d-flex align-items-center gap-3">
+            <span><strong>Draft.</strong> Check the numbers below. Only a human can publish this report.</span>
+            @if (!_confirming)
+            {
+                <button class="btn btn-primary ms-auto" @onclick="() => _confirming = true">Publish</button>
+            }
+            else
+            {
+                <span class="ms-auto">Publish "@_report.Name"?</span>
+                <button class="btn btn-danger" @onclick="PublishAsync">Yes, publish</button>
+                <button class="btn btn-outline-secondary" @onclick="() => _confirming = false">Cancel</button>
+            }
+        </div>
+    }
+    @if (_message is not null)
+    {
+        <div class="alert alert-info">@_message</div>
+    }
+
+    @if (_result.IsEmpty)
+    {
+        <div class="alert alert-secondary">No orders match these filters.</div>
+    }
+    else
+    {
+        <BarChart Rows="_result.Rows" Title="@($"Total amount (EUR) by {_report.Grouping}")" />
+
+        <table class="table table-sm mt-3" style="max-width: 640px">
+            <thead>
+                <tr>
+                    <th>@_report.Grouping</th>
+                    <th class="text-end">Orders</th>
+                    <th class="text-end">Total (EUR)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in _result.Rows)
+                {
+                    <tr>
+                        <td>@row.Key</td>
+                        <td class="text-end">@row.OrderCount</td>
+                        <td class="text-end">@row.TotalAmount.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="fw-bold">
+                    <td>Total</td>
+                    <td class="text-end">@_result.TotalOrderCount</td>
+                    <td class="text-end">@_result.TotalAmount.ToString("N2")</td>
+                </tr>
+            </tfoot>
+        </table>
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private bool _loading = true;
+    private bool _confirming;
+    private string? _message;
+    private ReportDefinition? _report;
+    private ReportResult? _result;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadAsync();
+        _loading = false;
+    }
+
+    private async Task LoadAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var service = new ReportService(db);
+        _report = await service.GetAsync(Id);
+        _result = _report is null ? null : await service.RunAsync(_report.Filters, _report.Grouping);
+    }
+
+    private async Task PublishAsync()
+    {
+        _confirming = false;
+        await using (var db = await DbFactory.CreateDbContextAsync())
+        {
+            var outcome = await new ReportPublisher(db, Time).PublishAsync(Id);
+            _message = outcome switch
+            {
+                PublishOutcome.Published => "Published.",
+                PublishOutcome.AlreadyPublished => "This report was already published (maybe in another tab). Nothing changed.",
+                _ => "This report no longer exists.",
+            };
+        }
+        await LoadAsync();
+    }
+
+    private static string DescribeFilters(ReportFilters f)
+    {
+        var parts = new List<string>
+        {
+            (f.From, f.To) switch
+            {
+                (null, null) => "all dates",
+                ({ } from, null) => $"from {from:yyyy-MM-dd}",
+                (null, { } to) => $"until {to:yyyy-MM-dd}",
+                ({ } from, { } to) => $"{from:yyyy-MM-dd} – {to:yyyy-MM-dd}",
+            },
+            f.Region is { } region ? $"region {region}" : "all regions",
+            f.Category is { } category ? $"category {category}" : "all categories",
+            f.Status is { } status ? $"status {status}" : "all statuses",
+        };
+        return string.Join(", ", parts);
+    }
+}
