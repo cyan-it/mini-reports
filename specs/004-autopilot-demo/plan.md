@@ -27,3 +27,12 @@ A separate console project drives a real browser with Playwright and talks to th
 - Playwright 1.55 driving a newer Edge: CDP is stable, checked manually; fallback is the manual demo.
 - Blazor re-renders could undo DOM changes; the effects therefore draw overlays instead of changing app DOM,
   except the count-up, which restores the exact original text at the end.
+
+## Amendment 1 (approved 2026-12-07)
+
+| Concern | Where | Decision |
+|---|---|---|
+| Speaker script | `Script.cs` | One ordered list of beats: id, scene, caption (may contain `{0}` placeholders), speaker text, seconds. Scenes call `SayAsync(id)` / `BeatAsync(id)`. Scene 5's "cancelled" beat is optional, so the preview skips it. A unit test checks that `docs/autopilot-guide.md` contains every speaker text verbatim. |
+| Presenter control | `PresenterControl.cs` | Pure state machine: inputs `next` (→/PageDown/Enter), `click`, `pause`, `exit`. At a stop `next`/`click` advance; in a scene `next` ends the scene and `click` is ignored; 1 s debounce after every transition (`TimeProvider`, unit-tested). |
+| Stops | `Director.GateAsync`, `effects.js` `ap.gate` / `ap.startScreen` | Prompt top right ("Weiter ▶ …") and a transparent full-screen click catcher only while waiting, so a click advances and never reaches the app. Scene padding is dropped; the stop replaces it, so `Scene.Length` becomes an estimate. Headless runs (tests) pass stops after 1 s; the publish click is never automatic. |
+| Teleprompter | `Teleprompter.cs` | Redraws the terminal on every beat (clear + coloured blocks); plain lines when output is redirected. |

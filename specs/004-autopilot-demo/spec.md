@@ -2,7 +2,7 @@
 
 **Feature Branch**: `main` (small commits, approved by the presenter)
 **Created**: 2026-12-07
-**Status**: Approved (2026-12-07)
+**Status**: Approved (2026-12-07; Amendment 1 approved 2026-12-07)
 **Input**: "For the presentation I'd like to have a demo of the app that will more or less run 'on its own'
 and not need to click or type anything. If we have some 'fanciness' via effects or whatever that would be a
 nice extra."
@@ -22,6 +22,60 @@ Primary users:
 Not changed: domain model, publishing rules, MCP tool set (no publish/update/delete tools),
 `InternalsVisibleTo`, database schema, seed data. The existing manual demo keeps working unchanged.
 
+## Amendment 1 (after the first rehearsal, 2026-12-07)
+
+**Input**: "Sometimes it was a bit too fast for me. I will need a clear guide of what to say. Also maybe to change
+a Scene I should be triggered to click so that I have some control."
+
+Changes against the approved version (details in US 4 and US 5; US 1.2, US 1.4 and the scene lengths in US 2
+change accordingly):
+
+- **Presenter-paced scene changes (US 4)**: the autopilot no longer moves to the next scene by itself. At the end
+  of each scene it stops and shows a "Weiter" prompt; the presenter triggers the next scene.
+- **Slower beats**: the steps from one highlighted point to the next get about 50 % longer (marks, blockers,
+  red/green items, the three checks in scene 5).
+- **Online talk**: no projector; the presenter shares one of two monitors (the demo) in a video call. The other
+  monitor shows the terminal with the teleprompter.
+- **Speaker script (US 5)**: a clear word-for-word "what to say" for every beat, in the guide and optionally
+  live in the terminal.
+
+### User Story 4 - Presenter decides when the next scene starts (Priority: P1)
+
+**Acceptance Scenarios**:
+
+1. **Given** the autopilot has started, **Then** it first shows a start screen "Bereit – Klick oder → zum Start"
+   and waits; scene 1 starts only when the presenter triggers it.
+2. **Given** a scene has played all its beats, **Then** the autopilot stops, keeps the last state on screen and
+   shows a discreet prompt "Weiter ▶ Szene n+1 · <Titel>" (bottom right, not covering the content); it waits
+   without timeout.
+3. **Given** the "Weiter" prompt, **When** the presenter clicks the mouse anywhere, or presses `→`, `PageDown` or
+   `Enter` (what common presenter remotes send), **Then** the next scene starts. A click at that moment only
+   advances; it never reaches the app underneath.
+4. **Given** a scene is playing, **When** the presenter presses `→`, `PageDown` or `Enter`, **Then** the rest of
+   the scene is skipped and the "Weiter" prompt appears (the presenter is never thrown more than one scene ahead).
+   `Space` still pauses/resumes. Mouse clicks during a scene do nothing (so a stray click can't skip).
+5. **Given** scene 5 waits for "Ja, veröffentlichen", **Then** that click is the trigger; after the confetti
+   the "Weiter" prompt leads to the end screen.
+6. **Given** any advance (start, next scene, skip to the end of a scene), **Then** further `→`/`PageDown`/`Enter`/
+   clicks are ignored for 1 s, so a double press never skips a scene.
+7. **Given** scene 4 has shown the prompt and the tool call with its arguments, **Then** it stops with
+   "Weiter ▶ Tool-Aufruf senden" before calling the MCP server, so the presenter can explain the call first.
+   This is the only stop inside a scene.
+
+### User Story 5 - Speaker script (Priority: P1)
+
+**Acceptance Scenarios**:
+
+1. **Given** `docs/autopilot-guide.md`, **Then** for every beat (every caption) it lists, in order: what the
+   audience sees, the caption text, and **one to three sentences to say** (German, word for word, can be read
+   out as is), plus the action that ends the scene ("Klick / →").
+2. **Given** the autopilot is running, **Then** the terminal window (on the presenter's second monitor, not
+   shared) shows a teleprompter: scene, the sentences to say for the current beat in clear lines, the caption the
+   audience sees, the next beat as a preview, and at a stop "▶ WEITER: Klick / → / PageDown / Enter".
+   The audience never sees it in the browser window. If the output is redirected (tests), it prints plain lines.
+3. **Given** the speaker text, **Then** it lives in one place in the code (one list of beats with caption and
+   speaker text) and the guide is checked against it by a unit test, so guide and run can't drift apart.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One command runs the whole demo (Priority: P1)
@@ -34,18 +88,18 @@ opens full screen and plays all scenes to the end without any input.
 1. **Given** a reset database and a built solution, **When** the presenter runs `scripts/demo-autopilot.ps1`,
    **Then** it starts the web app (if not already running on https://localhost:7171), opens a dedicated browser
    window full screen and plays the scenes of US 2 in order.
-2. **Given** the run is playing, **Then** no click or keystroke is needed until the end screen.
+2. **Given** the run is playing, **Then** within a scene no input is needed; between scenes the presenter
+   triggers the next one (US 4).
 3. **Given** the last scene ended, **Then** an end screen stays visible ("AI drafts, humans decide.") until the
    presenter closes the window or presses `Esc`; the script then stops the processes it started itself.
-4. **Given** the presenter presses `Space`, **Then** the run pauses/resumes; `→` skips to the next scene.
-   Both keys are optional; without them the run is fully hands-off (except the publish click, US 2.5).
+4. **Given** the presenter presses `Space`, **Then** the run pauses/resumes; `→` behaves as in US 4.3/4.4.
 
 ---
 
 ### User Story 2 - Scenes (Priority: P1)
 
-Default scene lengths (at `-Speed 1`): Spec 30 s, Review 45 s, Agent Loop 60 s, KI-Entwurf 45 s,
-Mensch entscheidet 45 s (excluding the wait for the presenter's click), about 4 min in total.
+Scene lengths (at `-Speed 1`, until the "Weiter" prompt, approximate because they follow the beats): about
+5 min in total, excluding the presenter's stops. `-Speed <factor>` scales all waits (e.g. `-Speed 0.8` is slower).
 `scripts/demo-autopilot.ps1 -Speed <factor>` scales all waits (e.g. `-Speed 1.5` is 1.5× faster).
 
 1. **Scene 1 · Spec**: `/talk?tab=1`, caption "Eine schwache Spec", slow auto-scroll through the spec;
@@ -124,11 +178,11 @@ Mensch entscheidet 45 s (excluding the wait for the presenter's click), about 4 
 
 ## Data impact
 
-- No schema or seed change. Each run adds one AI report and publishes it (as the manual demo does).
-- Each run adds one AI draft; it is published only if the presenter clicks.
+- No schema or seed change. Each run adds one AI draft; it is published only if the presenter clicks.
 - New tracked files: `tools/MiniReports.Autopilot` (Playwright for .NET console project, not referenced by the app),
   its injected effect assets, `scripts/demo-autopilot.ps1`, a short German section in `docs/demo-runbook.md`.
-- One-time Playwright browser download (~150 MB) during setup, outside the repo; no network at run time.
+- No browser download: the autopilot uses the installed Microsoft Edge; no network at run time.
+- Amendment 1: `docs/autopilot-guide.md` becomes the speaker script (US 5); no data impact.
 
 ## Test approach
 
@@ -136,6 +190,9 @@ Mensch entscheidet 45 s (excluding the wait for the presenter's click), about 4 
   Region), "publish only the draft created in this run".
 - Unit tests also cover the `-Speed` scaling and the "most recent ended Q3" date range.
 - Manual: one full run on the presenter's laptop and projector resolution; `demo-check.ps1` prerequisite check.
+- Amendment 1: unit tests for the beat list (every beat has caption and speaker text, scene lengths), the
+  key/click mapping (`→`/`PageDown`/`Enter`/click → next, during a scene → end of scene, `Space` → pause),
+  and guide ↔ beat list consistency. Manual: a second rehearsal with a presenter remote, if available.
 - `docs/demo-runbook.md` gets a short German section "Autopilot" (start, keys, the one click, fallback).
 
 ## Out of scope
@@ -150,6 +207,15 @@ Mensch entscheidet 45 s (excluding the wait for the presenter's click), about 4 
 ## Open questions
 
 - None.
+
+## Resolved questions (Amendment 1 review, 2026-12-07)
+
+- A1 Trigger → mouse click anywhere, `→`, `PageDown`, `Enter` (all four).
+- A2 Slower → the steps between highlighted points (marks, blockers, red/green items, scene 5 checks) ~50 % longer.
+- A3 Teleprompter → online talk with screen sharing, two monitors: teleprompter in the terminal on the unshared one.
+- A4 Stops inside a scene → yes, one: in scene 4 before the MCP call (US 4.7).
+- A5 Start screen → yes (US 4.1).
+- Double press → ignored for 1 s after every advance (US 4.6).
 
 ## Resolved questions (spec review, 2026-12-07)
 

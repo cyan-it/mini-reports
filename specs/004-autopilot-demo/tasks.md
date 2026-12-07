@@ -19,3 +19,11 @@
 
 - [x] T007 `demo-check.ps1`: autopilot browser check, run it, all green
 - [x] T008 `docs/demo-runbook.md`: German section "Autopilot"
+
+## Phase 4: Amendment 1 – presenter control and speaker script (US4, US5)
+
+- [ ] T009 Tests + implementation: `PresenterControl` (gate/scene input mapping, 1 s debounce)
+- [ ] T010 Tests + implementation: `Script` beat list (caption + speaker text per beat, guide consistency), scene lengths
+- [ ] T011 Gates (start screen, between scenes, scene 4 before the MCP call), `effects.js` prompt + click catcher, slower beats
+- [ ] T012 Terminal teleprompter
+- [ ] T013 `docs/autopilot-guide.md` as speaker script, runbook section updated; headless verification run
