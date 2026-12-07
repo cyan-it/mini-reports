@@ -331,10 +331,7 @@ Das Terminal zeigt bei jedem Schritt:
   **Sagen:** Und so sieht das im besten Fall aus: Der Agent fragt „Darf ich jetzt veröffentlichen?“ – und der Mensch sagt: „Nein. Aber danke für den Entwurf.“
 
 - *Folie zeigt:* Zitat: Wir beherrschen KI nicht, indem wir sie bremsen …  
-  **Sagen:** Wir beherrschen KI nicht, indem wir sie bremsen. Sondern indem wir entscheiden, wo sie aufhört und der Mensch beginnt.
-
-- *Folie zeigt:* Danke! Fragen?  
-  **Sagen:** Danke! Habt ihr Fragen? (Diese Folie bleibt stehen; Esc beendet den Autopiloten.)
+  **Sagen:** Wir beherrschen KI nicht, indem wir sie bremsen. Sondern indem wir entscheiden, wo sie aufhört und der Mensch beginnt. Danke!
 
 Die letzte Folie bleibt für Fragen stehen. **Esc** beendet den Autopiloten.
 

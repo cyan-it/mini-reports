@@ -33,6 +33,18 @@ public sealed class AutopilotScriptTests
     }
 
     [Fact]
+    public void The_talk_ends_on_the_quote_with_a_spoken_thank_you()
+    {
+        var last = Script.All[^1];
+
+        Assert.Equal(3, Script.OfPart("slide7").Count);
+        Assert.Equal("s7.quote", last.Id);
+        Assert.EndsWith("Danke!", last.Say.De);
+        Assert.EndsWith("Thank you!", last.Say.En);
+        Assert.DoesNotContain(Script.All, b => b.Id == "s7.thanks");
+    }
+
+    [Fact]
     public void Planned_times_follow_the_speaker_guide_schedule()
     {
         string End(string id) => Parts.Get(id).PlannedEnd.ToString(@"mm\:ss");

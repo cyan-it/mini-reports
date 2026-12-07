@@ -330,10 +330,7 @@ At every step the terminal shows:
   **Say:** And this is what it looks like at its best: the agent asks “May I publish now?” – and the human says: “No. But thanks for the draft.”
 
 - *Slide shows:* Quote: we don't master AI by slowing it down …  
-  **Say:** We don't master AI by slowing it down. We master it by deciding where it stops and the human begins.
-
-- *Slide shows:* Thank you! Questions?  
-  **Say:** Thank you! Any questions? (This slide stays up; Esc ends the autopilot.)
+  **Say:** We don't master AI by slowing it down. We master it by deciding where it stops and the human begins. Thank you!
 
 The last slide stays up for questions. **Esc** ends the autopilot.
 

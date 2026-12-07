@@ -134,7 +134,7 @@ pwsh scripts/demo-autopilot.ps1 -Language en # englisch – Talk und App
 - Das Publikum sieht beim Warten nur einen grünen Punkt; wohin es weitergeht, steht auf deinem **Teleprompter**
   (Terminal auf dem Monitor, den du nicht teilst), zusammen mit der Talk-Uhr.
 - Läuft die Web-App schon in der anderen Sprache, bricht das Skript mit einer Meldung ab: App beenden, neu starten.
-- Die letzte Folie („Danke! Fragen?“) bleibt stehen, bis du Esc drückst.
+- Der Talk endet mit dem Zitat auf Folie 7; es bleibt für Fragen stehen, bis du Esc drückst.
 
 **Fallback:** Esc, dann `docs/talk/controlling-the-ai-chaos.pptx` und die Demo von Hand wie oben.
 

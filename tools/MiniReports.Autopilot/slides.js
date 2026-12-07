@@ -103,7 +103,6 @@
 .s7-grid { flex: 1; display: grid; grid-template-columns: 1.3fr 1fr; gap: 4vw; align-items: center; }
 .s7-quote { font-size: clamp(2rem, 3.4vw, 3.9rem); font-weight: 800; line-height: 1.2; text-wrap: balance; }
 .s7-quote em { font-style: normal; color: #f9a8d4; }
-.s7-thanks { font-size: clamp(2.4rem, 4.5vw, 5rem); font-weight: 900; margin-top: 4vh; color: #fb923c; }
 .s7-chat { display: grid; gap: 4vh; }
 .s7-msg { display: flex; gap: 1.2vw; align-items: center; font-size: clamp(1.2rem, 1.8vw, 2.1rem); }
 .s7-msg img { width: clamp(70px, 7vw, 130px); }
@@ -186,10 +185,10 @@
                      <div class="ap-card help" data-s="7" data-dim="8"><span class="ic">⚖️</span><span>${t('Urteilen ist die Arbeit. Einen Entwurf zu verwerfen ist kein Scheitern.', 'Judging is the work. Discarding a draft is not failure.')}</span></div>
                    </div>
                    <div class="punch" data-s="8">${t('Kontrolle heißt auch, die eigene <em>Aufmerksamkeit</em> zu steuern.', 'Control also means steering your own <em>attention</em>.')}</div>` },
-        7: { steps: 4,
+        7: { steps: 3,
             html: () => `<div class="s7-grid">
                      <div><div class="s7-quote" data-s="3">${t('„Wir beherrschen KI nicht, indem wir sie bremsen. Sondern indem wir entscheiden, <em>wo sie aufhört und der Mensch beginnt.</em>“', '“We don’t master AI by slowing it down. We master it by deciding <em>where it stops and the human begins.</em>”')}</div>
-                       <div class="s7-thanks" data-s="4">${t('Danke! Fragen?', 'Thank you! Questions?')}</div></div>
+                       </div>
                      <div class="s7-chat">
                        <div class="s7-msg" data-s="1"><img src="${A}robot.png" alt=""><div class="bubble">${t('Darf ich jetzt veröffentlichen?', 'May I publish now?')}</div></div>
                        <div class="s7-msg human" data-s="2"><img src="${A}user.png" alt=""><div class="bubble">${t('Nein. Aber danke für den Entwurf.', 'No. But thanks for the draft.')}</div></div>

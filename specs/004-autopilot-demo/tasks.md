@@ -45,4 +45,4 @@
 
 ## Phase 7: Amendment 4 – end on the quote (US12)
 
-- [ ] T023 Tests + implementation: slide 7 without the thank-you step, quote is the last step with a spoken thank-you; guides regenerated
+- [x] T023 Tests + implementation: slide 7 without the thank-you step, quote is the last step with a spoken thank-you; guides regenerated

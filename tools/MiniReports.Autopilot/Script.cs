@@ -299,12 +299,8 @@ public static class Script
               "And this is what it looks like at its best: the agent asks “May I publish now?” – and the human says: “No. But thanks for the draft.”"), 2),
         new("s7.quote", "slide7",
             T("Zitat: Wir beherrschen KI nicht, indem wir sie bremsen …", "Quote: we don't master AI by slowing it down …"),
-            T("Wir beherrschen KI nicht, indem wir sie bremsen. Sondern indem wir entscheiden, wo sie aufhört und der Mensch beginnt.",
-              "We don't master AI by slowing it down. We master it by deciding where it stops and the human begins."), 3),
-        new("s7.thanks", "slide7",
-            T("Danke! Fragen?", "Thank you! Questions?"),
-            T("Danke! Habt ihr Fragen? (Diese Folie bleibt stehen; Esc beendet den Autopiloten.)",
-              "Thank you! Any questions? (This slide stays up; Esc ends the autopilot.)"), 4),
+            T("Wir beherrschen KI nicht, indem wir sie bremsen. Sondern indem wir entscheiden, wo sie aufhört und der Mensch beginnt. Danke!",
+              "We don't master AI by slowing it down. We master it by deciding where it stops and the human begins. Thank you!"), 3),
     ];
 
     public static Beat Get(string id) =>
