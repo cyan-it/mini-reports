@@ -168,7 +168,7 @@ public static class Script
             T("In der Zeitachse sieht man das Schritt für Schritt. Wir gehen die Testläufe von alt nach neu durch.",
               "The timeline shows it step by step. Let's go through the test runs from oldest to newest.")),
         new("loop.red", "loop",
-            T("❌ Tests rot – jetzt erst der Code", "❌ Tests red – only now the code"),
+            T("❌ Tests rot – der neue Test schlägt fehl, wie geplant", "❌ Tests red – the new test fails, as planned"),
             T("Rot: Der neue Test schlägt fehl. So soll es sein.",
               "Red: the new test fails. That's how it should be.")),
         new("loop.green", "loop",

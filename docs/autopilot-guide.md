@@ -206,7 +206,7 @@ Das Terminal zeigt bei jedem Schritt:
   **Sagen:** In der Zeitachse sieht man das Schritt für Schritt. Wir gehen die Testläufe von alt nach neu durch.
 
 - *Bild:* Spotlight auf einen roten Testlauf. **Kommt mehrmals, ein Klick pro Testlauf**, abwechselnd mit grün.  
-  *Untertitel:* ❌ Tests rot – jetzt erst der Code  
+  *Untertitel:* ❌ Tests rot – der neue Test schlägt fehl, wie geplant  
   **Sagen:** Rot: Der neue Test schlägt fehl. So soll es sein.
 
 - *Bild:* Spotlight auf einen grünen Testlauf.  

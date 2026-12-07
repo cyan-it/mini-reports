@@ -205,7 +205,7 @@ At every step the terminal shows:
   **Say:** The timeline shows it step by step. Let's go through the test runs from oldest to newest.
 
 - *Screen:* Spotlight on a red test run. **Comes several times, one click per test run**, alternating with green.  
-  *Caption:* ❌ Tests red – only now the code  
+  *Caption:* ❌ Tests red – the new test fails, as planned  
   **Say:** Red: the new test fails. That's how it should be.
 
 - *Screen:* Spotlight on a green test run.  
