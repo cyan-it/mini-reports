@@ -74,8 +74,12 @@ using (playwright)
     {
         await new DemoRun(director, mcp).PlayAsync();
         Console.WriteLine("Ende. Esc oder Fenster schließen beendet den Autopiloten.");
-        while (!director.ExitRequested && !page.IsClosed)
+        // Headless (tests): nobody can press Esc, so the end screen stays for a few seconds only.
+        var endsAt = options.Headless ? DateTime.UtcNow.AddSeconds(4) : DateTime.MaxValue;
+        while (!director.ExitRequested && !page.IsClosed && DateTime.UtcNow < endsAt)
             await Task.Delay(200);
+        if (options.ScreenshotDir is not null && !page.IsClosed)
+            await page.ScreenshotAsync(new() { Path = Path.Combine(options.ScreenshotDir, "99-end.png") });
     }
     catch (ExitRequestedException)
     {
