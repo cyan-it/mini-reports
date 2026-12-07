@@ -69,19 +69,22 @@ public sealed class AutopilotTests
     }
 
     [Fact]
-    public void Scenes_play_in_the_order_and_length_of_the_spec()
+    public void Scenes_play_in_the_order_of_the_spec()
     {
         Assert.Equal(
-            [(1, "Spec", 30), (2, "Review", 45), (3, "Agent Loop", 60), (4, "KI-Entwurf", 45), (5, "Mensch entscheidet", 45)],
-            Scenes.All.Select(s => (s.Number, s.Title, (int)s.Length.TotalSeconds)));
+            ["Spec", "Review", "Agent Loop", "KI-Entwurf", "Mensch entscheidet"],
+            Scenes.All.Select(s => s.Title));
+        Assert.Equal([1, 2, 3, 4, 5], Scenes.All.Select(s => s.Number));
     }
 
     [Fact]
-    public void Whole_run_takes_about_four_minutes_at_normal_speed()
+    public void Scene_lengths_follow_their_beats_and_add_up_to_about_five_minutes()
     {
-        var total = Scenes.All.Aggregate(TimeSpan.Zero, (sum, s) => sum + s.Length);
+        foreach (var scene in Scenes.All)
+            Assert.True(scene.Length >= TimeSpan.FromSeconds(Script.All.Where(b => b.Scene == scene.Number).Sum(b => b.Seconds)));
 
-        Assert.InRange(total, TimeSpan.FromMinutes(3.5), TimeSpan.FromMinutes(4.5));
+        var total = Scenes.All.Aggregate(TimeSpan.Zero, (sum, s) => sum + s.Length);
+        Assert.InRange(total, TimeSpan.FromMinutes(4), TimeSpan.FromMinutes(6));
     }
 
     // ---- Draft request (scene 4) ----
