@@ -2,7 +2,7 @@
 
 **Feature Branch**: `main` (small commits, approved by the presenter)
 **Created**: 2026-12-07
-**Status**: Approved (2026-12-07; Amendments 1–3 approved 2026-12-07)
+**Status**: Draft – Amendment 4 (2026-12-07) needs approval. The original version and Amendments 1–3 were approved on 2026-12-07.
 **Input**: "For the presentation I'd like to have a demo of the app that will more or less run 'on its own'
 and not need to click or type anything. If we have some 'fanciness' via effects or whatever that would be a
 nice extra."
@@ -190,6 +190,23 @@ on the teleprompter only (replaces US 4.2 and US 7.3). The publish click is the 
 - D2 Critique items → all 12.
 - D3 Presenter prompt → the audience only sees the waiting dot; the next part is on the teleprompter only.
 - D4 App UI in English → yes, `MINIREPORTS_LANG=en` set by `demo-autopilot.ps1 -Language en`; German default.
+
+## Amendment 4 (after the fourth rehearsal, 2026-12-07)
+
+**Input**: "I'd skip the 'Thank you questions' part in the end."
+
+### User Story 12 - The talk ends on the quote (Priority: P2)
+
+1. **Given** slide 7, **Then** it has three steps: the robot asks, the human answers, the quote. There is no
+   "Danke! Fragen?" / "Thank you! Questions?" step and no such text on the slide (this deviates from the deck, US 6.2).
+2. **Given** the quote step, **Then** it is the last step of the talk and stays on screen until `Esc` (replaces US 6.5);
+   the teleprompter shows that it is the end and that questions can follow.
+3. **Given** the speaker text of the quote, **Then** it ends with a short thank-you to say ("Danke!" / "Thank you!"),
+   so the presenter still closes the talk; only the slide text is gone.
+
+## Open questions (Amendment 4)
+
+- None. *(Proposal in 12.3: keep a spoken thank-you in the teleprompter text; say if you'd rather drop that too.)*
 
 ## User Scenarios & Testing *(mandatory)*
 
