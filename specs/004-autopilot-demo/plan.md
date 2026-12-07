@@ -48,3 +48,14 @@ A separate console project drives a real browser with Playwright and talks to th
 | Tool list | `DemoRun`, `ToolList.cs` | After publishing, the real `tools/list` of the MCP server is shown in the chat panel; formatting is pure and unit-tested against the real server in-process. |
 | Talk clock | `TalkClock.cs` | Elapsed time since the first slide and the planned end of the current part; pure, unit-tested; shown in the teleprompter header. |
 | Docs | `docs/autopilot-guide.md`, `docs/talk/sprecherleitfaden.md` | The guide's speaker texts are regenerated from `Script`; the old speaker guide gets a note that the autopilot is the source and the `.pptx` is a frozen fallback. |
+
+## Amendment 3 (approved 2026-12-07)
+
+| Concern | Where | Decision |
+|---|---|---|
+| Comic as title | `Script`, `Parts`, `slides.js`, `DemoRun` | Part `start` and the start screen are removed; slide 1 has one step (comic + title + subtitle, no zoom). The talk clock starts when slide 1 shows. |
+| Two languages | `Lang.cs`, `Script`, `Parts`, `slides.js`, `effects.js` | `Beat` and `Part` carry German and English text; `AutopilotOptions --language de|en`. The page gets `window.__apLang`; slides and overlay texts use a tiny `t(de, en)` helper. `DraftRequest`, `ToolList` take the language. |
+| App UI language | `MiniReports.Web/UiText.cs`, razor pages, `Labels` | `UiText.Language` is set once at start-up from `MINIREPORTS_LANG` (`de` default). Razor literals become `UiText.T("de", "en")`; the strings the autopilot clicks or waits for are named properties (`UiText.Publish`, …) so a test can check the autopilot uses the same words. `Labels` get English counterparts. No domain/MCP change. |
+| Script | `demo-autopilot.ps1 -Language en` | Sets `MINIREPORTS_LANG` for the app it starts; if an app is already running it checks the heading of `/reports` ("Berichte"/"Reports") and stops on a mismatch. |
+| Polish | `slides.js`, `effects.js` | The 12 critique items (`.impeccable/critique/…`). The stop shows only the waiting dot; the next part goes to the teleprompter. |
+| Docs | `docs/autopilot-guide.en.md`, `docs/talk/Guide-Controlling-the-AI-Chaos.docx` | Guide generated from `Script` per language, test-checked; English Word guide built like the German one. |
