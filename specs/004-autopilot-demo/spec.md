@@ -2,7 +2,7 @@
 
 **Feature Branch**: `main` (small commits, approved by the presenter)
 **Created**: 2026-12-07
-**Status**: Approved (2026-12-07; Amendments 1 and 2 approved 2026-12-07)
+**Status**: Draft – Amendment 3 (2026-12-07) needs approval. The original version and Amendments 1–2 were approved on 2026-12-07.
 **Input**: "For the presentation I'd like to have a demo of the app that will more or less run 'on its own'
 and not need to click or type anything. If we have some 'fanciness' via effects or whatever that would be a
 nice extra."
@@ -142,6 +142,54 @@ start screen → slides 1–4 → demo scenes 1–5 → slides 5–7 → end.
 - C5 "Veröffentliche den Bericht" → show the real `tools/list` of the MCP server (US 8.3).
 - C6 Talk clock → yes (US 8.4).
 - C7 `-Speed` → kept, animations only (US 8.5).
+
+## Amendment 3 (after the third rehearsal, 2026-12-07)
+
+**Input**: "a) The comic should be the head title, not a second page. It also does some zooms before going to the
+next slide. Why is that? Do we need it? b) Use impeccable and ask it for improvements layout wise and implement them!
+c) I'd like a purely English version too, documentation as well."
+
+### User Story 9 - The comic is the title (Priority: P1)
+
+1. **Given** the run starts, **Then** the first screen is the comic with the talk title and subtitle (today's
+   slide 1, end state); there is no separate gradient start screen before it.
+2. **Given** the title, **Then** there are no zooms; one click goes on to slide 2. The speaker text still mentions
+   "Delete all? → No" and "Stay calm".
+
+### User Story 10 - Layout polish from the impeccable critique (Priority: P2)
+
+The critique of 2026-12-07 (`.impeccable/critique/`) lists 12 layout improvements for `slides.js` and `effects.js`
+(presenter controls visible to the audience, slide 5 line through card text, caption/pill palette and width, slide 6
+density, text wrapping, slide 3 axis label, page number vs. dot, start/end screen background, spotlight, slide 4
+cards, slide 1 subtitle gradient, second confetti on slide 7). **All 12** are implemented, in the overlay and slides
+only. While the autopilot waits, the audience only sees the small waiting dot; the next part ("Weiter ▶ …") is shown
+on the teleprompter only (replaces US 4.2 and US 7.3). The publish click is the only confetti moment.
+
+### User Story 11 - English version (Priority: P1)
+
+1. **Given** `scripts/demo-autopilot.ps1 -Language en`, **Then** slides, captions, title cards, chat panel, tool list
+   text, stop prompt and teleprompter are English; the MCP prompt is "Create a report: revenue Q3 by region" and the
+   draft is named "Revenue Q3 <year> by region". German stays the default.
+2. **Given** the English run, **Then** the speaker texts are English and live in the same beat list (one entry per
+   beat with German and English text), so both languages always have the same steps.
+3. **Given** the documentation, **Then** there is an English autopilot guide (`docs/autopilot-guide.en.md`, generated
+   and test-checked like the German one) and an English Word guide (`docs/talk/Guide-Controlling-the-AI-Chaos.docx`).
+4. **Given** the English run, **Then** the app UI is English too: the web app reads its UI language from the
+   setting `MINIREPORTS_LANG` (`de` default, `en`), which `demo-autopilot.ps1 -Language en` sets when it starts the
+   app. All labels that spec 003 made German get an English counterpart; no domain, data or MCP change.
+   If an app is already running on 7171 in the other language, the script says so and stops instead of mixing
+   languages.
+
+## Open questions (Amendment 3)
+
+- None.
+
+## Resolved questions (Amendment 3 review, 2026-12-07)
+
+- D1 Zooms on the comic → dropped; the comic is the title page.
+- D2 Critique items → all 12.
+- D3 Presenter prompt → the audience only sees the waiting dot; the next part is on the teleprompter only.
+- D4 App UI in English → yes, `MINIREPORTS_LANG=en` set by `demo-autopilot.ps1 -Language en`; German default.
 
 ## User Scenarios & Testing *(mandatory)*
 
