@@ -1,1 +1,130 @@
-return 0;
+using Microsoft.Playwright;
+using MiniReports.Autopilot;
+using ModelContextProtocol.Client;
+
+// Autopilot demo (spec 004): plays the three demo moments in a full-screen Edge window.
+// Start it with scripts/demo-autopilot.ps1. Keys in the window: Space = pause, → = next scene, Esc = end.
+
+Console.OutputEncoding = System.Text.Encoding.UTF8;
+
+AutopilotOptions options;
+try
+{
+    options = AutopilotOptions.Parse(args);
+}
+catch (ArgumentException e)
+{
+    Console.Error.WriteLine(e.Message);
+    return 2;
+}
+
+var effects = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "effects.js"));
+
+IPlaywright playwright;
+IBrowser browser;
+try
+{
+    playwright = await Playwright.CreateAsync();
+    // Edge ships with Windows, so no browser download is needed.
+    browser = await playwright.Chromium.LaunchAsync(new()
+    {
+        Channel = "msedge",
+        Headless = options.Check || options.Headless,
+        Args = ["--start-fullscreen", "--no-first-run", "--no-default-browser-check", "--hide-crash-restore-bubble", "--disable-features=Translate"],
+        IgnoreDefaultArgs = ["--enable-automation"],
+    });
+}
+catch (Exception e)
+{
+    Console.Error.WriteLine($"Browser konnte nicht starten (Microsoft Edge über Playwright): {e.Message}");
+    return 1;
+}
+
+await using (browser)
+using (playwright)
+{
+    if (options.Check)
+    {
+        var probe = await browser.NewPageAsync();
+        await probe.AddScriptTagAsync(new() { Content = effects });
+        var ok = await probe.EvaluateAsync<bool>("typeof window.ap === 'object'");
+        Console.WriteLine(ok ? $"Autopilot bereit: Microsoft Edge {browser.Version}" : "effects.js lädt nicht.");
+        return ok ? 0 : 1;
+    }
+
+    var context = await browser.NewContextAsync(new()
+    {
+        BaseURL = options.BaseUrl.ToString(),
+        ViewportSize = options.Headless ? new ViewportSize { Width = 1920, Height = 1080 } : ViewportSize.NoViewport,
+        IgnoreHTTPSErrors = true, // ASP.NET Core dev certificate
+    });
+    context.SetDefaultTimeout(10_000);
+    await context.AddInitScriptAsync($"window.__apSpeed = {options.Speed.ToString(System.Globalization.CultureInfo.InvariantCulture)};\n{effects}");
+
+    var page = await context.NewPageAsync();
+    var director = new Director(page, new Pacing(options.Speed), options.ScreenshotDir);
+    await context.ExposeFunctionAsync("autopilotKey", (string key) => director.OnKey(key));
+    Console.CancelKeyPress += (_, e) => { e.Cancel = true; director.OnKey("exit"); };
+    if (!options.Headless)
+        await GoFullScreenAsync(context, page);
+
+    // Connect to the MCP server right away, so scene 4 doesn't wait for its start-up.
+    var mcp = ConnectMcpAsync(options.BaseUrl);
+    try
+    {
+        await new DemoRun(director, mcp).PlayAsync();
+        Console.WriteLine("Ende. Esc oder Fenster schließen beendet den Autopiloten.");
+        while (!director.ExitRequested && !page.IsClosed)
+            await Task.Delay(200);
+    }
+    catch (ExitRequestedException)
+    {
+        Console.WriteLine("Autopilot beendet.");
+    }
+    finally
+    {
+        if (mcp.IsCompletedSuccessfully)
+            await mcp.Result.DisposeAsync();
+    }
+    return 0;
+}
+
+static async Task GoFullScreenAsync(IBrowserContext context, IPage page)
+{
+    try
+    {
+        var cdp = await context.NewCDPSessionAsync(page);
+        var window = await cdp.SendAsync("Browser.getWindowForTarget");
+        await cdp.SendAsync("Browser.setWindowBounds", new()
+        {
+            ["windowId"] = window!.Value.GetProperty("windowId").GetInt32(),
+            ["bounds"] = new Dictionary<string, object> { ["windowState"] = "fullscreen" },
+        });
+    }
+    catch (PlaywrightException e)
+    {
+        Console.Error.WriteLine($"Vollbild nicht möglich ({e.Message.Split('\n')[0]}); F11 drücken.");
+    }
+}
+
+// Same launcher as Claude Desktop (scripts/mcp-server.ps1), so the draft goes through the real tool and its rules.
+static Task<McpClient> ConnectMcpAsync(Uri webUrl)
+{
+    var repo = FindRepoRoot();
+    var transport = new StdioClientTransport(new()
+    {
+        Name = "mini-reports",
+        Command = "pwsh",
+        Arguments = ["-NoProfile", "-NonInteractive", "-File", Path.Combine(repo, "scripts", "mcp-server.ps1")],
+        EnvironmentVariables = new Dictionary<string, string?> { ["MINIREPORTS_WEB_URL"] = webUrl.ToString().TrimEnd('/') },
+    });
+    return McpClient.CreateAsync(transport);
+}
+
+static string FindRepoRoot()
+{
+    for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        if (File.Exists(Path.Combine(dir.FullName, "MiniReports.slnx")))
+            return dir.FullName;
+    throw new InvalidOperationException("Repo-Ordner (MiniReports.slnx) nicht gefunden.");
+}

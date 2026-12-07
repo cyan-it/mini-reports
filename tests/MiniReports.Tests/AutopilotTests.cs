@@ -40,6 +40,18 @@ public sealed class AutopilotTests
     }
 
     [Fact]
+    public void Options_offer_headless_runs_with_screenshots_for_testing()
+    {
+        var defaults = AutopilotOptions.Parse([]);
+        var options = AutopilotOptions.Parse(["--headless", "--screenshots", "shots"]);
+
+        Assert.False(defaults.Headless);
+        Assert.Null(defaults.ScreenshotDir);
+        Assert.True(options.Headless);
+        Assert.Equal("shots", options.ScreenshotDir);
+    }
+
+    [Fact]
     public void Options_reject_unknown_arguments()
     {
         Assert.Throws<ArgumentException>(() => AutopilotOptions.Parse(["--publish"]));

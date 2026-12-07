@@ -5,8 +5,9 @@ namespace MiniReports.Autopilot;
 /// <summary>
 /// Command line: <c>--url</c> of the running app, <c>--speed</c> factor (1.5 = 1.5× faster),
 /// <c>--check</c> to only start the browser once (used by scripts/demo-check.ps1).
+/// For testing: <c>--headless</c> and <c>--screenshots &lt;dir&gt;</c> (one PNG per caption).
 /// </summary>
-public sealed record AutopilotOptions(Uri BaseUrl, double Speed, bool Check)
+public sealed record AutopilotOptions(Uri BaseUrl, double Speed, bool Check, bool Headless = false, string? ScreenshotDir = null)
 {
     public const double MinSpeed = 0.25;
     public const double MaxSpeed = 4;
@@ -21,7 +22,9 @@ public sealed record AutopilotOptions(Uri BaseUrl, double Speed, bool Check)
                 "--url" => options with { BaseUrl = new Uri(ValueAfter(args, ref i)) },
                 "--speed" => options with { Speed = ParseSpeed(ValueAfter(args, ref i)) },
                 "--check" => options with { Check = true },
-                var unknown => throw new ArgumentException($"Unknown argument {unknown}. Use --url <url>, --speed <factor>, --check."),
+                "--headless" => options with { Headless = true },
+                "--screenshots" => options with { ScreenshotDir = ValueAfter(args, ref i) },
+                var unknown => throw new ArgumentException($"Unknown argument {unknown}. Use --url <url>, --speed <factor>, --check, --headless, --screenshots <dir>."),
             };
         }
         return options;
