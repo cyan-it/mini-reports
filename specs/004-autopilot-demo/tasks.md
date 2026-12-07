@@ -30,8 +30,8 @@
 
 ## Phase 5: Amendment 2 – the whole talk, one click per step (US6–US8)
 
-- [ ] T014 Tests + implementation: `Parts` (order, kinds, planned windows), `TalkClock`, `PresenterControl` back/no-back and stops after every beat
-- [ ] T015 Tests + implementation: `Script` with slide beats and part ids, guide consistency; `ToolList` against the real MCP server
-- [ ] T016 Slide images from the deck, `slides.js`, Playwright routing
-- [ ] T017 `DemoRun`/`Director`: slides blocks with ←, demo beats as stops, quiet hint, tools/list step, slide 7 as the end, teleprompter clock
-- [ ] T018 Guide regenerated, speaker guide note, runbook; headless verification run
+- [x] T014 Tests + implementation: `Parts` (order, kinds, planned windows), `TalkClock`, `PresenterControl` back/no-back and stops after every beat
+- [x] T015 Tests + implementation: `Script` with slide beats and part ids, guide consistency; `ToolList` against the real MCP server
+- [x] T016 Slide images from the deck, `slides.js`, Playwright routing
+- [x] T017 `DemoRun`/`Director`: slides blocks with ←, demo beats as stops, quiet hint, tools/list step, slide 7 as the end, teleprompter clock
+- [x] T018 Guide regenerated, speaker guide note, runbook; headless verification run

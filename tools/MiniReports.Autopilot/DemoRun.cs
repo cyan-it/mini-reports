@@ -45,13 +45,23 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
     /// </summary>
     private async Task SlidesAsync(string[] parts, bool final)
     {
+        await d.Js("ap.progress(null)");
         var beats = parts.SelectMany(Script.OfPart).ToList();
         var i = 0;
         var forward = true;
         while (i < beats.Count)
         {
             var beat = beats[i];
-            await d.ShowSlideAsync(Parts.Get(beat.Part).Slide!.Value, beat.Step!.Value, forward);
+            try
+            {
+                await d.ShowSlideAsync(Parts.Get(beat.Part).Slide!.Value, beat.Step!.Value, forward);
+            }
+            catch (PlaywrightException e) when (!Page.IsClosed)
+            {
+                // A broken slide effect must never end the talk: say the text anyway and go on.
+                var log = Teleprompter.LogDetails($"{beat.Id}: {e}");
+                d.Teleprompter.Status($"Folie konnte nicht gezeichnet werden ({beat.Id}), Details: {log}");
+            }
             await d.SayAsync(beat.Id);
 
             var last = i == beats.Count - 1;
@@ -60,7 +70,7 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
                 d.Teleprompter.Status("Ende. Fragen beantworten; Esc im Browserfenster beendet den Autopiloten.");
                 while (await d.StopAsync(null, canGoBack: true) != PresenterAction.Back)
                 {
-                    if (d.ExitRequested || Page.IsClosed)
+                    if (d.ExitRequested || Page.IsClosed || d.Headless)
                         return;
                 }
                 i--;

@@ -24,8 +24,10 @@
 .src { font-size: clamp(.9rem, 1.1vw, 1.2rem); opacity: .65; margin-top: 1.2vh; font-style: italic; }
 .punch { margin-top: auto; text-align: center; font-size: clamp(1.8rem, 3.2vw, 3.6rem); font-weight: 800; line-height: 1.2; }
 .punch em { font-style: normal; color: #fb923c; }
-.card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 22px; padding: 3.5vh 2.2vw;
+.ap-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 22px; padding: 3.5vh 2.2vw;
   box-shadow: 0 20px 50px rgba(0,0,0,.35); backdrop-filter: blur(6px); }
+
+body:has(#ap-slides.show) .ap-gate { top: 2.5vh; font-size: 1.1rem; padding: .45em .9em; opacity: .92; }
 
 /* 1 · Titelbild */
 .s1 { padding: 0; align-items: center; justify-content: center; }
@@ -59,7 +61,7 @@
 .s3-brackets { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vw; font-size: clamp(1.1rem, 1.6vw, 1.8rem); font-weight: 700; text-align: center; }
 .s3-brackets div { border-top: 4px solid; padding-top: 1vh; }
 .s3-brackets .soft { border-color: #f59e0b; color: #fcd34d; } .s3-brackets .hard { border-color: #22c55e; color: #86efac; }
-.s3-axis { position: absolute; left: 0; right: 0; top: 0; font-size: 1.2rem; opacity: .7; text-align: right; }
+.s3-axis { position: absolute; left: 0; top: 0; font-size: 1.3rem; opacity: .75; }
 .s3 .punch { margin-top: 2vh; }
 
 /* 4 · Vier Talks, eine App */
@@ -89,14 +91,14 @@
 .pos.middle.lit .what { color: #86efac; }
 
 /* 6 · Was KI mit unserem Kopf macht */
-.s6-table { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6vh 2vw; font-size: clamp(1rem, 1.4vw, 1.6rem); }
+.s6-table { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4vh 2vw; font-size: clamp(.95rem, 1.3vw, 1.5rem); line-height: 1.3; }
 .s6-head { font-weight: 800; font-size: 1.3em; letter-spacing: .05em; text-transform: uppercase; }
 .s6-head.trap { color: #fca5a5; } .s6-head.help { color: #86efac; }
-.s6-table .card { padding: 2vh 1.6vw; display: flex; gap: 1vw; align-items: flex-start; }
-.s6-table .card .ic { font-size: 2em; }
-.s6-table .trap.card { border-color: rgba(248,113,113,.45); } .s6-table .help.card { border-color: rgba(74,222,128,.45); }
+.s6-table .ap-card { padding: 1.4vh 1.4vw; display: flex; gap: 1vw; align-items: center; }
+.s6-table .ap-card .ic { font-size: 1.8em; }
+.s6-table .trap.ap-card { border-color: rgba(248,113,113,.45); } .s6-table .help.ap-card { border-color: rgba(74,222,128,.45); }
 .s6-table small { display: block; opacity: .7; font-style: italic; }
-.s6 .punch { margin-top: 3vh; }
+.s6 .punch { margin-top: 2vh; font-size: clamp(1.6rem, 2.6vw, 3rem); }
 
 /* 7 · Abschluss */
 .s7-grid { flex: 1; display: grid; grid-template-columns: 1.3fr 1fr; gap: 4vw; align-items: center; }
@@ -118,18 +120,17 @@
                      <small>Dimitris Garofalakis · Impulse von der Update Conference Prague 2026</small></div>`,
             // Zoom into the details of the picture: "Delete all? → No", then the "Stay calm" button.
             onStep(el, step) {
-                const zoom = { 1: [0.5, 0.5, 1], 2: [0.79, 0.17, 2.6], 3: [0.64, 0.86, 2.6], 4: [0.5, 0.42, 0.92] }[step];
-                const [x, y, s] = zoom;
+                const [x, y, s] = { 2: [0.79, 0.17, 2.6], 3: [0.64, 0.86, 2.6], 4: [0.5, 0.42, 0.92] }[step] ?? [0.5, 0.5, 1];
                 el.querySelector('.s1-frame').style.transform = `translate(${(0.5 - x) * s * 100}%, ${(0.5 - y) * s * 100}%) scale(${s})`;
             } },
         2: { steps: 4,
             html: `<h1>Das Chaos in Zahlen</h1>
                    <div class="s2-grid">
-                     <div class="card" data-s="1"><div class="big"><span class="count">60</span>×</div>
+                     <div class="ap-card" data-s="1"><div class="big"><span class="count">60</span>×</div>
                        <div class="lbl">mehr Commits pro Woche auf GitHub</div>
                        <div class="bars"><div>20 Mio.</div><div class="bar"></div><div>1,2 Mrd. (ca. Sommer 2026)</div><div class="bar grow-me"></div></div>
                        <div class="src">Simona Toader, „Building Software with AI Done Right“</div></div>
-                     <div class="card" data-s="2"><h2>⚙️ Jevons-Paradoxon</h2>
+                     <div class="ap-card" data-s="2"><h2>⚙️ Jevons-Paradoxon</h2>
                        <p>Wird etwas effizienter, wird mehr davon verbraucht, nicht weniger.</p>
                        <p data-s="3">KI spart uns keine Arbeit: Sie erzeugt mehr Output, den jemand beurteilen muss.</p>
                        <div class="src">David Golverdingen, „Adoption is the hard part“</div></div>
@@ -152,12 +153,12 @@
             html: `<h1>Wie die Branche Kontrolle sucht</h1>
                    <div class="s3-stairs">
                      <div class="s3-axis" data-s="1">weich → hart</div>
-                     ${[['1', 'Anweisungen & Skills', 'Skill-Katalog, CLAUDE.md', 'Toader', 2, 'soft', 30],
-                        ['2', 'Specs vor Code', 'Spec Kit: erst Spezifikation, dann Agent', 'Toader', 3, 'soft', 40],
-                        ['3', 'Governance', 'Tool von >2 Personen genutzt → melden', 'Golverdingen', 4, 'soft', 50],
-                        ['4', 'Tests zuerst', 'Agent lässt erst rote Tests laufen', 'Toader', 6, 'hard', 62],
-                        ['5', 'Fähigkeiten begrenzen', '“The server sets the limits, not the model.”', 'Duszyński', 7, 'hard', 74],
-                        ['6', 'Beobachtbarkeit', 'Hooks und Flight Recorder für den Agent-Loop', 'Nasarre', 8, 'hard', 86]]
+                     ${[['1', 'Anweisungen & Skills', 'Skill-Katalog, CLAUDE.md', 'Toader', 2, 'soft', 44],
+                        ['2', 'Specs vor Code', 'Spec Kit: erst Spezifikation, dann Agent', 'Toader', 3, 'soft', 52],
+                        ['3', 'Governance', 'Tool von >2 Personen genutzt → melden', 'Golverdingen', 4, 'soft', 60],
+                        ['4', 'Tests zuerst', 'Agent lässt erst rote Tests laufen', 'Toader', 6, 'hard', 70],
+                        ['5', 'Fähigkeiten begrenzen', '“The server sets the limits, not the model.”', 'Duszyński', 7, 'hard', 80],
+                        ['6', 'Beobachtbarkeit', 'Hooks und Flight Recorder für den Agent-Loop', 'Nasarre', 8, 'hard', 90]]
                         .map(([n, t, d, w, s, k, h]) => `<div class="stair ${k}" data-s="${s}" style="height:${h}%"><span class="n">${n}</span><b>${t}</b><span>${d}</span><span class="who">${w}</span></div>`).join('')}
                    </div>
                    <div class="s3-brackets"><div class="soft" data-s="5">weich: Absprachen</div><div class="hard" data-s="9">hart: im System verankert</div></div>
@@ -169,27 +170,27 @@
                         ['🔁', 'Agent-Loop, test-first', 'Tor: rot → grün, Commits prüfen', 'Toader', 3, false],
                         ['🤖', 'KI-Entwurf per MCP', 'Tor: kein Tool zum Veröffentlichen', 'Duszyński', 4, true],
                         ['🧑', 'Mensch veröffentlicht', 'Tor: Klick auf „Veröffentlichen“', 'Duszyński: “AI drafts, humans publish.”', 5, true]]
-                        .map(([i, t, g, w, s, live]) => `<div class="card gate" data-s="${s}">${live ? '<span class="live">LIVE</span>' : ''}<span class="ic">${i}</span><b>${t}</b><span class="tor">${g}</span><span class="who">${w}</span></div>`).join('')}
+                        .map(([i, t, g, w, s, live]) => `<div class="ap-card gate" data-s="${s}">${live ? '<span class="live">LIVE</span>' : ''}<span class="ic">${i}</span><b>${t}</b><span class="tor">${g}</span><span class="who">${w}</span></div>`).join('')}
                    </div>
                    <div class="s4-band" data-s="6"><span class="ic">✈️</span><span><b>Flight Recorder:</b> Jeder Tool-Aufruf wird per Hook mitgeschrieben. 33 Aufrufe, 3 × rot → grün. <i>Nasarre</i></span></div>` },
         5: { steps: 5,
             html: `<h1>Wo sitzt der Mensch?</h1>
                    <div class="s5-line">
-                     <div class="card pos" data-s="1" data-lit="2"><b>Überall</b><div class="what">Jeden Schritt freigeben</div><div>Skaliert nicht und endet im Abnicken.</div></div>
-                     <div class="card pos middle" data-s="1" data-lit="4"><b>An den Toren</b><div class="what">Absicht · Merge · Veröffentlichen</div><div>Der Mensch entscheidet dort, wo Verantwortung entsteht.</div></div>
-                     <div class="card pos" data-s="1" data-lit="3"><b>Nirgends</b><div class="what">„Hands-off“</div><div>Agents planen, bauen und mergen allein. Schnell, bis niemand mehr weiß, was passiert ist.</div></div>
+                     <div class="ap-card pos" data-s="1" data-lit="2"><b>Überall</b><div class="what">Jeden Schritt freigeben</div><div>Skaliert nicht und endet im Abnicken.</div></div>
+                     <div class="ap-card pos middle" data-s="1" data-lit="4"><b>An den Toren</b><div class="what">Absicht · Merge · Veröffentlichen</div><div>Der Mensch entscheidet dort, wo Verantwortung entsteht.</div></div>
+                     <div class="ap-card pos" data-s="1" data-lit="3"><b>Nirgends</b><div class="what">„Hands-off“</div><div>Agents planen, bauen und mergen allein. Schnell, bis niemand mehr weiß, was passiert ist.</div></div>
                    </div>
                    <div class="punch" data-s="5">Nicht überall. Nicht nirgends. <em>An den Toren.</em></div>` },
         6: { steps: 8,
             html: `<h1>Was KI mit unserem Kopf macht</h1>
                    <div class="s6-table">
                      <div class="s6-head trap" data-s="1">Die Falle</div><div class="s6-head help" data-s="1">Was hilft</div>
-                     <div class="card trap" data-s="2"><span class="ic">🔀</span><span><b>Kontextwechsel</b> <small>Susanne B. L. Hou</small>Mehrere Agents arbeiten parallel, jede Rückfrage reißt dich aus dem Gedanken.</span></div>
-                     <div class="card help" data-s="3"><span class="ic">🏝️</span><span>Fokus-Inseln: Denkzeit und Prüfzeit trennen, Rückfragen gebündelt abarbeiten.</span></div>
-                     <div class="card trap" data-s="4"><span class="ic">😴</span><span><b>Abnick-Müdigkeit</b> Nach dem 20. guten Ergebnis liest man nur noch quer.</span></div>
-                     <div class="card help" data-s="5"><span class="ic">🔎</span><span>Kleine Diffs, zuerst die Tests lesen, vorher festlegen, was geprüft wird.</span></div>
-                     <div class="card trap" data-s="6"><span class="ic">✍️</span><span><b>Vom Autor zum Lektor</b> Weniger selbst schreiben, mehr beurteilen. Das fühlt sich erst wie Kontrollverlust an.</span></div>
-                     <div class="card help" data-s="7"><span class="ic">⚖️</span><span>Urteilen ist die Arbeit. Einen Entwurf zu verwerfen ist kein Scheitern.</span></div>
+                     <div class="ap-card trap" data-s="2"><span class="ic">🔀</span><span><b>Kontextwechsel</b> <small>Susanne B. L. Hou</small>Mehrere Agents arbeiten parallel, jede Rückfrage reißt dich aus dem Gedanken.</span></div>
+                     <div class="ap-card help" data-s="3"><span class="ic">🏝️</span><span>Fokus-Inseln: Denkzeit und Prüfzeit trennen, Rückfragen gebündelt abarbeiten.</span></div>
+                     <div class="ap-card trap" data-s="4"><span class="ic">😴</span><span><b>Abnick-Müdigkeit</b> Nach dem 20. guten Ergebnis liest man nur noch quer.</span></div>
+                     <div class="ap-card help" data-s="5"><span class="ic">🔎</span><span>Kleine Diffs, zuerst die Tests lesen, vorher festlegen, was geprüft wird.</span></div>
+                     <div class="ap-card trap" data-s="6"><span class="ic">✍️</span><span><b>Vom Autor zum Lektor</b> Weniger selbst schreiben, mehr beurteilen. Das fühlt sich erst wie Kontrollverlust an.</span></div>
+                     <div class="ap-card help" data-s="7"><span class="ic">⚖️</span><span>Urteilen ist die Arbeit. Einen Entwurf zu verwerfen ist kein Scheitern.</span></div>
                    </div>
                    <div class="punch" data-s="8">Kontrolle heißt auch, die eigene <em>Aufmerksamkeit</em> zu steuern.</div>` },
         7: { steps: 4,

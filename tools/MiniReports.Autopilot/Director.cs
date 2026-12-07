@@ -23,6 +23,7 @@ public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompte
     public IPage Page => page;
     public Teleprompter Teleprompter => teleprompter;
     public bool ExitRequested => _exit;
+    public bool Headless => headless;
 
     /// <summary>Called from the browser (window.autopilotKey: next, click, back, pause, exit) and on Ctrl+C.</summary>
     public void OnKey(string input)

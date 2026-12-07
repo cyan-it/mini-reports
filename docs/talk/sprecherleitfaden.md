@@ -1,5 +1,11 @@
 # Sprecherleitfaden: „Controlling the (AI) Chaos“
 
+> **Hinweis (7. Dezember 2026):** Der Talk läuft jetzt komplett im Autopiloten (`pwsh scripts/demo-autopilot.ps1`):
+> Folien und Demo in einem Fenster, ein Klick pro Schritt. Die gültigen Sprechtexte stehen in
+> [`../autopilot-guide.md`](../autopilot-guide.md) (aus dem Code erzeugt), die Grundideen und Antworten auf Fragen
+> in [`Leitfaden-Controlling-the-AI-Chaos.docx`](Leitfaden-Controlling-the-AI-Chaos.docx). Diese Datei und die
+> `.pptx` bleiben als eingefrorener Notfall-Plan und werden nicht mehr gepflegt.
+
 10 Minuten, 7 Folien, eine Live-Demo. Folien: [controlling-the-ai-chaos.pptx](controlling-the-ai-chaos.pptx).
 Technischer Demo-Ablauf mit allen Fallbacks: [../demo-runbook.md](../demo-runbook.md).
 
