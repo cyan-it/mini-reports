@@ -266,6 +266,24 @@ public sealed class McpToolTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Autopilot_draft_request_stores_completed_q3_revenue_by_region_as_ai_draft()
+    {
+        var (result, json) = await CallAsync("create_report_draft", Autopilot.DraftRequest.Arguments(new DateOnly(2026, 12, 7)));
+
+        Assert.NotEqual(true, result.IsError);
+        using var db = _testDb.CreateContext();
+        var stored = db.Reports.Single(r => r.Id == json.GetProperty("id").GetInt32());
+        Assert.Equal(ReportStatus.Draft, stored.Status);
+        Assert.Equal(Creator.Ai, stored.CreatedBy);
+        Assert.Equal(Grouping.Region, stored.Grouping);
+        Assert.Equal(new DateOnly(2026, 7, 1), stored.Filters.From);
+        Assert.Equal(new DateOnly(2026, 9, 30), stored.Filters.To);
+        Assert.Equal(OrderStatus.Completed, stored.Filters.Status);
+        Assert.Null(stored.Filters.Region);
+        Assert.Null(stored.Filters.Category);
+    }
+
+    [Fact]
     public async Task Create_report_draft_with_reversed_dates_is_an_error_and_stores_nothing()
     {
         var (result, _) = await CallAsync("create_report_draft", new()
