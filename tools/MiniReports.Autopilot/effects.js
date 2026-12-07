@@ -40,11 +40,11 @@
 .ap-attention span { position: absolute; left: 50%; top: -2.6em; transform: translateX(-50%); white-space: nowrap; padding: .2em .8em;
   border-radius: 999px; background: #16a34a; color: #fff; font-weight: 700; font-size: 1.4rem; }
 @keyframes ap-breathe { 50% { box-shadow: 0 0 0 14px rgba(34,197,94,.25), 0 0 40px rgba(34,197,94,.6); transform: scale(1.04); } }
-.ap-title { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 10, 25, .55); backdrop-filter: blur(6px);
-  opacity: 0; transition: opacity .45s; }
+.ap-title { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity .45s;
+  background: radial-gradient(circle at 15% 10%, #3b1d6e 0, transparent 45%), radial-gradient(circle at 90% 90%, #6b1d4f 0, transparent 45%), #0f0c1d; }
 .ap-title.show { opacity: 1; }
-.ap-title .card { text-align: center; color: #fff; transform: translateY(20px) scale(.96); transition: transform .6s cubic-bezier(.16,1,.3,1); }
-.ap-title.show .card { transform: none; }
+.ap-title .ap-title-card { text-align: center; color: #fff; transform: translateY(20px) scale(.96); transition: transform .6s cubic-bezier(.16,1,.3,1); }
+.ap-title.show .ap-title-card { transform: none; }
 .ap-title .num { font-size: 1.6rem; letter-spacing: .3em; text-transform: uppercase; color: #f9a8d4; }
 .ap-title .name { font-size: clamp(3rem, 7vw, 6rem); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; color: #f5f3ff; text-wrap: balance; }
 .ap-title .sub { font-size: 1.8rem; color: #ddd6fe; margin-top: .4em; text-wrap: balance; }
@@ -145,7 +145,7 @@
             ensure();
             const el = document.createElement('div');
             el.className = 'ap-title';
-            el.innerHTML = `<div class="card"><div class="num"></div><div class="name"></div><div class="sub"></div></div>`;
+            el.innerHTML = `<div class="ap-title-card"><div class="num"></div><div class="name"></div><div class="sub"></div></div>`;
             el.querySelector('.num').textContent = kicker;
             el.querySelector('.name').textContent = title;
             el.querySelector('.sub').textContent = subtitle;
