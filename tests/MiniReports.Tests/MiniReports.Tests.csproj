@@ -15,6 +15,7 @@
     <ProjectReference Include="..\..\src\MiniReports.Core\MiniReports.Core.csproj" />
     <ProjectReference Include="..\..\src\MiniReports.Mcp\MiniReports.Mcp.csproj" />
     <ProjectReference Include="..\..\src\MiniReports.Web\MiniReports.Web.csproj" />
+    <ProjectReference Include="..\..\tools\MiniReports.Autopilot\MiniReports.Autopilot.csproj" />
   </ItemGroup>
 
   <ItemGroup>
