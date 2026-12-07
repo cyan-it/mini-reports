@@ -6,10 +6,12 @@
 #
 #   Keys in the browser window: Space = pause/resume, → = next scene, Esc = end.
 #
-# Usage: pwsh scripts/demo-autopilot.ps1 [-Speed 1.5]
+# Usage: pwsh scripts/demo-autopilot.ps1 [-Language en] [-Speed 0.8]
+#        -Language en: English talk and English app UI (MINIREPORTS_LANG=en for the app it starts).
 #        Extra arguments go to the autopilot, e.g. --headless --screenshots <dir> for a test run.
 
 param(
+    [ValidateSet('de', 'en')] [string] $Language = 'de',
     [double] $Speed = 1,
     [Parameter(ValueFromRemainingArguments)] [string[]] $AutopilotArgs = @()
 )
@@ -24,8 +26,21 @@ function Test-App {
     catch { return $false }
 }
 
+# The running app must speak the talk's language; mixing languages on stage is worse than stopping here.
+function Get-AppLanguage {
+    $html = (Invoke-WebRequest "$url/reports" -SkipCertificateCheck -UseBasicParsing -TimeoutSec 5).Content
+    if ($html -match '<h1[^>]*>\s*Reports\s*</h1>') { return 'en' }
+    return 'de'
+}
+
 $appWasRunning = Test-App
 if ($appWasRunning) {
+    $appLanguage = Get-AppLanguage
+    if ($appLanguage -ne $Language) {
+        Write-Host "Die Web-App auf $url läuft auf '$appLanguage', der Talk soll '$Language' sein. App beenden und neu starten." -ForegroundColor Red
+        Write-Host "The web app on $url runs in '$appLanguage', the talk is '$Language'. Stop the app and start again." -ForegroundColor Red
+        exit 1
+    }
     Write-Host "Web-App läuft schon auf $url – wird mitbenutzt."
     # The running app locks its own bin folder, so only build what the autopilot needs.
     foreach ($project in 'tools/MiniReports.Autopilot', 'src/MiniReports.Mcp') {
@@ -43,6 +58,7 @@ try {
     if (-not $appWasRunning) {
         Write-Host "Starte Web-App auf $url …"
         $env:ASPNETCORE_ENVIRONMENT = 'Development'
+        $env:MINIREPORTS_LANG = $Language
         $log = Join-Path ([IO.Path]::GetTempPath()) 'minireports-autopilot-web.log'
         $web = Start-Process dotnet -ArgumentList "`"$repo/src/MiniReports.Web/bin/Debug/net11.0/MiniReports.Web.dll`"", '--urls', $url `
             -WorkingDirectory (Join-Path $repo 'src/MiniReports.Web') -NoNewWindow -PassThru `
@@ -55,7 +71,7 @@ try {
     }
 
     $speedText = $Speed.ToString([Globalization.CultureInfo]::InvariantCulture)
-    & dotnet "$repo/tools/MiniReports.Autopilot/bin/Debug/net11.0/MiniReports.Autopilot.dll" --url $url --speed $speedText @AutopilotArgs
+    & dotnet "$repo/tools/MiniReports.Autopilot/bin/Debug/net11.0/MiniReports.Autopilot.dll" --url $url --speed $speedText --language $Language @AutopilotArgs
     $exitCode = $LASTEXITCODE
 }
 finally {

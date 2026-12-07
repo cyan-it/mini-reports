@@ -38,7 +38,7 @@
 
 ## Phase 6: Amendment 3 – comic title, polish, English (US9–US11)
 
-- [ ] T019 Tests + implementation: comic as title (no start part, slide 1 one step), bilingual beats/parts, `--language`, English draft request and tool list
-- [ ] T020 Tests + implementation: app UI language (`UiText`, `Labels`), autopilot uses the app's words
-- [ ] T021 `slides.js`/`effects.js`: English texts and the 12 critique items
-- [ ] T022 `demo-autopilot.ps1 -Language`, guides (de/en), English Word guide, runbook; headless runs in both languages
+- [x] T019 Tests + implementation: comic as title (no start part, slide 1 one step), bilingual beats/parts, `--language`, English draft request and tool list
+- [x] T020 Tests + implementation: app UI language (`UiText`, `Labels`), autopilot uses the app's words
+- [x] T021 `slides.js`/`effects.js`: English texts and the 12 critique items
+- [x] T022 `demo-autopilot.ps1 -Language`, guides (de/en), English Word guide, runbook; headless runs in both languages

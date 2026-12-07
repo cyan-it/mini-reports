@@ -117,19 +117,23 @@ automatisieren). Ablage in `demo\screenshots\`:
 
 ## Alternative: Autopilot (ganzer Talk in einem Fenster, du klickst jeden Schritt)
 
-Statt PowerPoint und Demo von Hand: ein Befehl, danach laufen **Folien 1–4, die Demo und Folien 5–7** in einem
-Edge-Vollbildfenster. Nach jedem Schritt wartet der Autopilot auf deinen Klick (→ / PageDown / Enter);
-← geht auf Folien einen Schritt zurück. Claude Desktop wird **nicht** gebraucht.
-Sprechtext, Bedienung und Teleprompter: **[`docs/autopilot-guide.md`](autopilot-guide.md)**.
+Statt PowerPoint und Demo von Hand: ein Befehl, danach laufen **der Comic als Titel, Folien 2–4, die Demo und
+Folien 5–7** in einem Edge-Vollbildfenster. Nach jedem Schritt wartet der Autopilot auf deinen Klick
+(→ / PageDown / Enter); ← geht auf Folien einen Schritt zurück. Claude Desktop wird **nicht** gebraucht.
+Sprechtext, Bedienung und Teleprompter: **[`docs/autopilot-guide.md`](autopilot-guide.md)**
+(englisch: [`docs/autopilot-guide.en.md`](autopilot-guide.en.md)).
 
 ```powershell
-pwsh scripts/demo-reset.ps1           # vorher, wie immer
-pwsh scripts/demo-autopilot.ps1
+pwsh scripts/demo-reset.ps1                  # vorher, wie immer
+pwsh scripts/demo-autopilot.ps1              # deutsch
+pwsh scripts/demo-autopilot.ps1 -Language en # englisch – Talk und App
 ```
 
 - **Dein Klick in der App:** In Demo 5 klickst du selbst auf **„Ja, veröffentlichen“**. Der Autopilot veröffentlicht nie.
 - Danach zeigt er die **echte** Werkzeugliste des MCP-Servers: vier Werkzeuge, keins zum Veröffentlichen.
-- Das Terminal ist dein **Teleprompter** mit Talk-Uhr (auf dem Monitor, den du nicht teilst).
+- Das Publikum sieht beim Warten nur einen grünen Punkt; wohin es weitergeht, steht auf deinem **Teleprompter**
+  (Terminal auf dem Monitor, den du nicht teilst), zusammen mit der Talk-Uhr.
+- Läuft die Web-App schon in der anderen Sprache, bricht das Skript mit einer Meldung ab: App beenden, neu starten.
 - Die letzte Folie („Danke! Fragen?“) bleibt stehen, bis du Esc drückst.
 
 **Fallback:** Esc, dann `docs/talk/controlling-the-ai-chaos.pptx` und die Demo von Hand wie oben.

@@ -32,7 +32,7 @@
 
 /* 1 · Title: the comic */
 .s1 { padding: 0; align-items: center; justify-content: center; }
-.s1-frame { position: relative; width: min(92vw, 138vh); aspect-ratio: 1536 / 1024; margin-bottom: 9vh; }
+.s1-frame { position: relative; width: min(90vw, 128vh); aspect-ratio: 1536 / 1024; }
 .s1-frame img { width: 100%; height: 100%; display: block; border-radius: 8px; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
 .s1-sub { position: absolute; left: 0; right: 0; bottom: 0; padding: 4vh 6vw 2vh; text-align: center; text-wrap: balance;
   font-size: clamp(1.6rem, 2.6vw, 3rem); font-weight: 800; line-height: 1.15;
@@ -171,7 +171,7 @@
                    <div class="s5-line">
                      <div class="ap-card pos" data-s="1" data-lit="2"><b>${t('Überall', 'Everywhere')}</b><div class="what">${t('Jeden Schritt freigeben', 'Approve every step')}</div><div>${t('Skaliert nicht und endet im Abnicken.', 'Doesn’t scale and ends in rubber-stamping.')}</div></div>
                      <div class="ap-card pos middle" data-s="1" data-lit="4"><b>${t('An den Toren', 'At the gates')}</b><div class="what">${t('Absicht · Merge · Veröffentlichen', 'Intent · merge · publish')}</div><div>${t('Der Mensch entscheidet dort, wo Verantwortung entsteht.', 'The human decides where responsibility arises.')}</div></div>
-                     <div class="ap-card pos" data-s="1" data-lit="3"><b>${t('Nirgends', 'Nowhere')}</b><div class="what">„Hands-off“</div><div>${t('Agents planen, bauen und mergen allein. Schnell, bis niemand mehr weiß, was passiert ist.', 'Agents plan, build and merge on their own. Fast, until nobody knows what happened.')}</div></div>
+                     <div class="ap-card pos" data-s="1" data-lit="3"><b>${t('Nirgends', 'Nowhere')}</b><div class="what">${t('„Hands-off“', '“Hands-off”')}</div><div>${t('Agents planen, bauen und mergen allein. Schnell, bis niemand mehr weiß, was passiert ist.', 'Agents plan, build and merge on their own. Fast, until nobody knows what happened.')}</div></div>
                    </div>
                    <div class="punch" data-s="5">${t('Nicht überall. Nicht nirgends. <em>An den Toren.</em>', 'Not everywhere. Not nowhere. <em>At the gates.</em>')}</div>` },
         6: { steps: 8,

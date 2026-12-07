@@ -11,7 +11,7 @@
     const css = `
 #ap-root { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; font-family: 'Segoe UI', system-ui, sans-serif; }
 #ap-root * { box-sizing: border-box; }
-.ap-caption { position: absolute; left: 50%; bottom: 3vh; transform: translate(-50%, 140%); width: min(1100px, 82vw);
+.ap-caption { position: absolute; left: 50%; bottom: 3vh; transform: translate(-50%, 140%); width: min(1000px, 66vw);
   padding: .7em 1.4em; border-radius: 18px; font-size: clamp(1.5rem, 2.2vw, 2.4rem); font-weight: 600; line-height: 1.3; text-wrap: balance;
   color: #fff; background: rgba(15, 12, 29, .92); box-shadow: 0 12px 40px rgba(0,0,0,.35);
   border: 1px solid rgba(196, 181, 253, .35); transition: transform .5s cubic-bezier(.16,1,.3,1), opacity .4s; opacity: 0; text-align: center; }
