@@ -115,25 +115,23 @@ automatisieren). Ablage in `demo\screenshots\`:
 
 ---
 
-## Alternative: Autopilot (läuft von selbst)
+## Alternative: Autopilot (läuft von selbst, du bestimmst das Tempo)
 
-Statt Momente 1–3 von Hand: ein Befehl, danach läuft die Demo in einem Edge-Vollbildfenster allein durch
-(ca. 4 Minuten). Du redest einfach dazu. Claude Desktop wird dafür **nicht** gebraucht.
+Statt Momente 1–3 von Hand: ein Befehl, danach spielt Edge im Vollbild die Demo Szene für Szene (ca. 5 Minuten).
+Nach jeder Szene hält der Autopilot an („Weiter ▶ …“), bis du klickst oder → / PageDown / Enter drückst.
+Claude Desktop wird dafür **nicht** gebraucht. Sprechtext, Bedienung und Teleprompter:
+**[`docs/autopilot-guide.md`](autopilot-guide.md)**.
 
 ```powershell
 pwsh scripts/demo-reset.ps1           # vorher, wie immer
-pwsh scripts/demo-autopilot.ps1       # schneller: -Speed 1.5
+pwsh scripts/demo-autopilot.ps1       # ruhiger: -Speed 0.8
 ```
 
-- Läuft die Web-App schon auf 7171, wird sie mitbenutzt; sonst startet das Skript sie und stoppt sie am Ende.
-- Szenen: **1 · Spec** (Markierungen) → **2 · Review** (Zähler pulsieren, Blocker im Spotlight) →
-  **3 · Agent Loop** (Kacheln zählen hoch, Rot/Grün in der Zeitachse) → **4 · KI-Entwurf** (der Autopilot spielt
-  Claude und ruft den echten MCP-Server auf) → **5 · Mensch entscheidet** → Abschlussbild.
-- **Der einzige Klick:** In Szene 5 steht die Bestätigung offen, ein grüner Rahmen „Ihr Klick“ zeigt auf
-  **„Ja, veröffentlichen“**. Der Autopilot wartet ohne Zeitlimit; er veröffentlicht nie selbst. Klickst du
-  **„Abbrechen“**, zeigt er „Nicht veröffentlicht – auch das ist eine Entscheidung.“
-- Tasten im Fenster: **Leertaste** Pause/weiter, **→** nächste Szene, **Esc** beenden.
-- Schlägt ein Schritt fehl, erscheint „Szene n übersprungen: …“ und es geht mit der nächsten Szene weiter.
+- Startbildschirm, dann **1 · Spec** → **2 · Review** → **3 · Agent Loop** → **4 · KI-Entwurf** (ein Stopp vor dem
+  echten MCP-Aufruf) → **5 · Mensch entscheidet** → Abschlussbild.
+- **Dein Klick:** In Szene 5 klickst du selbst auf **„Ja, veröffentlichen“**. Der Autopilot veröffentlicht nie.
+- Das Terminal ist dein **Teleprompter** (auf dem Monitor, den du nicht teilst).
+- Leertaste = Pause, → während einer Szene = zum Ende der Szene, Esc = beenden.
 
 **Fallback:** Esc, dann die Demo von Hand wie oben.
 

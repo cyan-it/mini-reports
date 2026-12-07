@@ -3,8 +3,9 @@ namespace MiniReports.Autopilot;
 /// <summary>
 /// One step of the demo: the caption the audience sees, what the presenter says (teleprompter and
 /// docs/autopilot-guide.md) and how long it stays at speed 1. Captions may contain {0}, {1}, … placeholders.
+/// Kind "cta" shows the caption in the accent colour (the punchlines).
 /// </summary>
-public sealed record Beat(string Id, int Scene, string Caption, string Say, double Seconds, bool Optional = false);
+public sealed record Beat(string Id, int Scene, string Caption, string Say, double Seconds, bool Optional = false, string Kind = "info");
 
 /// <summary>The speaker script (spec 004, US 5): the single source for captions and speaker text, in playing order.</summary>
 public static class Script
@@ -38,7 +39,7 @@ public static class Script
         new("review.blocker3", 2, "Blocker {0} von {1}: {2}",
             "Dritter Blocker: Was darf die KI hier? Jedes neue MCP-Tool muss bei uns rein lesend bleiben.", 7),
         new("review.gate", 2, "⛔ Die KI plant erst, wenn ein Mensch „approved“ schreibt.",
-            "Und jetzt das Wichtigste: Die KI plant erst, wenn ich wörtlich „approved“ schreibe. „Sieht gut aus“ oder „passt“ zählt nicht.", 8),
+            "Und jetzt das Wichtigste: Die KI plant erst, wenn ich wörtlich „approved“ schreibe. „Sieht gut aus“ oder „passt“ zählt nicht.", 8, Kind: "cta"),
 
         // Scene 3 · Agent Loop
         new("loop.intro", 3, "Ein aufgezeichneter Lauf: Hooks protokollieren jeden Tool-Aufruf.",
@@ -52,7 +53,7 @@ public static class Script
         new("loop.green", 3, "✅ Tests grün",
             "Grün: Jetzt ist der Code da.", 3.5),
         new("loop.outro", 3, "Vertrauen durch Beobachtbarkeit, nicht durch Hoffnung.",
-            "Ich muss dem Agenten nicht blind vertrauen. Ich kann nachsehen, was er getan hat.", 7),
+            "Ich muss dem Agenten nicht blind vertrauen. Ich kann nachsehen, was er getan hat.", 7, Kind: "cta"),
 
         // Scene 4 · KI-Entwurf
         new("draft.list", 4, "Die Berichte-Liste. Sie aktualisiert sich alle 2 Sekunden.",
@@ -74,9 +75,9 @@ public static class Script
         new("human.totals", 5, "… und Summen.",
             "Und die Summen. Erst wenn das passt, veröffentliche ich.", 6),
         new("human.click", 5, "Jetzt entscheidet ein Mensch: Klick auf „Ja, veröffentlichen“.",
-            "Bis hierhin lief alles automatisch. Diesen Klick kann die KI nicht machen – also mache ich ihn. Jetzt auf „Ja, veröffentlichen“ klicken.", 0),
+            "Bis hierhin lief alles automatisch. Diesen Klick kann die KI nicht machen – also mache ich ihn. Jetzt auf „Ja, veröffentlichen“ klicken.", 0, Kind: "cta"),
         new("human.published", 5, "Veröffentlicht – von einem Menschen. Die KI hat nur entworfen.",
-            "Veröffentlicht – und in der Liste steht: von einem Menschen.", 7),
+            "Veröffentlicht – und in der Liste steht: von einem Menschen.", 7, Kind: "cta"),
         new("human.cancelled", 5, "Nicht veröffentlicht – auch das ist eine Entscheidung.",
             "Nicht veröffentlicht – auch das ist eine Entscheidung, und sie bleibt beim Menschen.", 5, Optional: true),
         new("end", 6, "AI drafts, humans decide.",

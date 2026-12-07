@@ -3,7 +3,8 @@ using MiniReports.Autopilot;
 using ModelContextProtocol.Client;
 
 // Autopilot demo (spec 004): plays the three demo moments in a full-screen Edge window.
-// Start it with scripts/demo-autopilot.ps1. Keys in the window: Space = pause, → = next scene, Esc = end.
+// Start it with scripts/demo-autopilot.ps1. The presenter moves on with a click or →/PageDown/Enter;
+// Space = pause, Esc = end. The terminal is the presenter's teleprompter.
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
@@ -62,7 +63,8 @@ using (playwright)
     await context.AddInitScriptAsync($"window.__apSpeed = {options.Speed.ToString(System.Globalization.CultureInfo.InvariantCulture)};\n{effects}");
 
     var page = await context.NewPageAsync();
-    var director = new Director(page, new Pacing(options.Speed), options.ScreenshotDir);
+    var teleprompter = new Teleprompter();
+    var director = new Director(page, new Pacing(options.Speed), teleprompter, options.Headless, options.ScreenshotDir);
     await context.ExposeFunctionAsync("autopilotKey", (string key) => director.OnKey(key));
     Console.CancelKeyPress += (_, e) => { e.Cancel = true; director.OnKey("exit"); };
     if (!options.Headless)
@@ -73,7 +75,7 @@ using (playwright)
     try
     {
         await new DemoRun(director, mcp).PlayAsync();
-        Console.WriteLine("Ende. Esc oder Fenster schließen beendet den Autopiloten.");
+        teleprompter.Status("Ende. Esc im Browserfenster beendet den Autopiloten.");
         // Headless (tests): nobody can press Esc, so the end screen stays for a few seconds only.
         var endsAt = options.Headless ? DateTime.UtcNow.AddSeconds(4) : DateTime.MaxValue;
         while (!director.ExitRequested && !page.IsClosed && DateTime.UtcNow < endsAt)

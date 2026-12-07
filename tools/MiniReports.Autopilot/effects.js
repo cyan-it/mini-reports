@@ -47,7 +47,7 @@
 .ap-title .name { font-size: clamp(3rem, 7vw, 6.5rem); font-weight: 800; line-height: 1.05;
   background: linear-gradient(90deg, #fff, #c4b5fd, #f9a8d4); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ap-title .sub { font-size: 1.8rem; opacity: .85; margin-top: .4em; }
-.ap-chat { position: absolute; right: 2vw; top: 12vh; width: min(560px, 42vw); border-radius: 18px; overflow: hidden; color: #111827;
+.ap-chat { position: absolute; right: 2vw; top: 22vh; width: min(560px, 42vw); border-radius: 18px; overflow: hidden; color: #111827;
   background: #fff; box-shadow: 0 24px 60px rgba(0,0,0,.4); transform: translateX(120%); transition: transform .6s cubic-bezier(.2,.9,.3,1.1);
   font-size: 1.25rem; }
 .ap-chat.show { transform: none; }
@@ -72,9 +72,16 @@
 .ap-end p { font-size: 2.2rem; opacity: .9; margin: .4em 0 0; }
 .ap-end small { position: absolute; bottom: 3vh; left: 0; right: 0; opacity: .5; font-size: 1rem; }
 .ap-confetti { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ap-catch { position: absolute; inset: 0; pointer-events: auto; cursor: pointer; }
+.ap-gate { position: absolute; right: 1.5vw; top: 12vh; padding: .6em 1.1em; border-radius: 16px; color: #fff; font-size: 1.5rem; font-weight: 700;
+  background: linear-gradient(135deg, rgba(22, 163, 74, .95), rgba(13, 148, 136, .95)); box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  animation: ap-in .4s ease-out, ap-nudge 2.4s ease-in-out .4s infinite; }
+.ap-gate small { display: block; font-size: .65em; font-weight: 500; opacity: .85; }
+@keyframes ap-nudge { 50% { transform: translateX(-6px); } }
+.ap-start h1 { background: linear-gradient(90deg, #fff, #c4b5fd, #f9a8d4); -webkit-background-clip: text; background-clip: text; color: transparent; }
 `;
 
-    let root, caption, pill, cursor, spot, spotEl = null, attention, attentionEl = null, marks = [];
+    let root, caption, pill, cursor, spot, spotEl = null, attention, attentionEl = null, marks = [], gate = null, start = null;
 
     function ensure() {
         if (root && document.body.contains(root)) return;
@@ -319,6 +326,43 @@
             requestAnimationFrame(step);
         },
 
+        // The presenter decides when to go on: a prompt top right, and a transparent layer that turns any click into
+        // "click" for the autopilot, so it never reaches the app underneath.
+        gate(label) {
+            ensure();
+            gate?.forEach(el => el.remove());
+            gate = null;
+            if (!label) return;
+            const catcher = document.createElement('div');
+            catcher.className = 'ap-catch';
+            catcher.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); window.autopilotKey?.('click'); });
+            catcher.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
+            const prompt = document.createElement('div');
+            prompt.className = 'ap-gate';
+            prompt.innerHTML = `Weiter ▶ <span></span><small>Klick · → · Bild ↓ · Enter</small>`;
+            prompt.querySelector('span').textContent = label;
+            root.append(catcher, prompt);
+            gate = [catcher, prompt];
+        },
+
+        startScreen(title, subtitle) {
+            ensure();
+            if (!title) {
+                const el = start;
+                start = null;
+                el?.classList.remove('show');
+                setTimeout(() => el?.remove(), 1200);
+                return;
+            }
+            start = document.createElement('div');
+            start.className = 'ap-end ap-start';
+            start.innerHTML = `<div><h1></h1><p></p></div><small>Klick oder → zum Start</small>`;
+            start.querySelector('h1').textContent = title;
+            start.querySelector('p').textContent = subtitle;
+            root.prepend(start);
+            requestAnimationFrame(() => start.classList.add('show'));
+        },
+
         endScreen(title, subtitle) {
             ensure();
             this.caption('');
@@ -335,9 +379,10 @@
         },
     };
 
-    // Presenter keys: Space pauses, → skips the scene, Esc ends. The autopilot exposes window.autopilotKey.
+    // Presenter keys (presenter remotes send PageDown/→): next, Space pauses, Esc ends. The autopilot exposes window.autopilotKey.
     window.addEventListener('keydown', e => {
-        const key = { ' ': 'pause', ArrowRight: 'skip', Escape: 'exit' }[e.key];
+        if (e.repeat) return;
+        const key = { ' ': 'pause', ArrowRight: 'next', PageDown: 'next', Enter: 'next', Escape: 'exit' }[e.key];
         if (!key || !window.autopilotKey) return;
         e.preventDefault();
         e.stopPropagation();
