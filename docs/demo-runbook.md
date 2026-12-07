@@ -18,7 +18,7 @@ Web-App und Claude Desktop müssen **geschlossen** sein (sonst ist die Datenbank
 cd C:\Development\mini-reports
 git switch main
 pwsh scripts/demo-reset.ps1     # DB löschen (wird beim Start neu befüllt), Live-Log leeren
-pwsh scripts/demo-check.ps1     # muss mit "Alles grün (10 Checks)." enden, dauert ca. 30 s
+pwsh scripts/demo-check.ps1     # muss mit "Alles grün (11 Checks)." enden, dauert ca. 30 s
 ```
 
 Wenn ein Check rot ist: Meldung lesen. Häufigste Ursachen:
@@ -114,6 +114,28 @@ automatisieren). Ablage in `demo\screenshots\`:
 - `08-nach-veroeffentlichen.png`: Berichte-Liste nach dem Veröffentlichen („Veröffentlicht“, „veröffentlicht von: Mensch“).
 
 ---
+
+## Alternative: Autopilot (läuft von selbst)
+
+Statt Momente 1–3 von Hand: ein Befehl, danach läuft die Demo in einem Edge-Vollbildfenster allein durch
+(ca. 4 Minuten). Du redest einfach dazu. Claude Desktop wird dafür **nicht** gebraucht.
+
+```powershell
+pwsh scripts/demo-reset.ps1           # vorher, wie immer
+pwsh scripts/demo-autopilot.ps1       # schneller: -Speed 1.5
+```
+
+- Läuft die Web-App schon auf 7171, wird sie mitbenutzt; sonst startet das Skript sie und stoppt sie am Ende.
+- Szenen: **1 · Spec** (Markierungen) → **2 · Review** (Zähler pulsieren, Blocker im Spotlight) →
+  **3 · Agent Loop** (Kacheln zählen hoch, Rot/Grün in der Zeitachse) → **4 · KI-Entwurf** (der Autopilot spielt
+  Claude und ruft den echten MCP-Server auf) → **5 · Mensch entscheidet** → Abschlussbild.
+- **Der einzige Klick:** In Szene 5 steht die Bestätigung offen, ein grüner Rahmen „Ihr Klick“ zeigt auf
+  **„Ja, veröffentlichen“**. Der Autopilot wartet ohne Zeitlimit; er veröffentlicht nie selbst. Klickst du
+  **„Abbrechen“**, zeigt er „Nicht veröffentlicht – auch das ist eine Entscheidung.“
+- Tasten im Fenster: **Leertaste** Pause/weiter, **→** nächste Szene, **Esc** beenden.
+- Schlägt ein Schritt fehl, erscheint „Szene n übersprungen: …“ und es geht mit der nächsten Szene weiter.
+
+**Fallback:** Esc, dann die Demo von Hand wie oben.
 
 ## Optional: das Ergebnis von Feature 002 zeigen
 
