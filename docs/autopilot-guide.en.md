@@ -344,6 +344,12 @@ The last slide stays up for questions. **Esc** ends the autopilot.
 | A question about an earlier slide | ← (only within the slide blocks 1–4 and 5–7). |
 | Nothing starts at all | Close the terminal, open `controlling-the-ai-chaos.pptx`, run the demo by hand following `demo-runbook.md`. |
 
+## Links for the call chat
+
+At the end (or at the first question about the spec), paste the English block from
+[`docs/talk/links.md`](talk/links.md) into the meeting chat: spec, review, skill, rules, the code behind the gates and
+the sources from Prague. The repo links only work once the repo is public.
+
 ## After a rehearsal
 
 Every rehearsal leaves an AI report behind. So before the talk, always:

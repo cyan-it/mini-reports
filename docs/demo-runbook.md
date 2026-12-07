@@ -135,6 +135,8 @@ pwsh scripts/demo-autopilot.ps1 -Language en # englisch – Talk und App
   (Terminal auf dem Monitor, den du nicht teilst), zusammen mit der Talk-Uhr.
 - Läuft die Web-App schon in der anderen Sprache, bricht das Skript mit einer Meldung ab: App beenden, neu starten.
 - Der Talk endet mit dem Zitat auf Folie 7; es bleibt für Fragen stehen, bis du Esc drückst.
+- Für die Fragen: Links zu Spec, Review, Skill, Code und Quellen zum Kopieren in den Chat stehen in
+  [`docs/talk/links.md`](talk/links.md) (deutsch und englisch).
 
 **Fallback:** Esc, dann `docs/talk/controlling-the-ai-chaos.pptx` und die Demo von Hand wie oben.
 

@@ -345,6 +345,12 @@ Die letzte Folie bleibt für Fragen stehen. **Esc** beendet den Autopiloten.
 | Eine Frage zu einer früheren Folie | ← (nur innerhalb der Folienblöcke 1–4 bzw. 5–7). |
 | Gar nichts startet | Terminal schließen, `controlling-the-ai-chaos.pptx` öffnen, Demo von Hand nach `demo-runbook.md`. |
 
+## Links für den Chat
+
+Am Ende (oder bei der ersten Frage nach der Spec) den deutschen Block aus
+[`docs/talk/links.md`](talk/links.md) in den Meeting-Chat kopieren: Spec, Review, Skill, Regeln, Code der Tore und
+die Quellen aus Prag. Die Repo-Links funktionieren erst, wenn das Repo öffentlich ist.
+
 ## Nach der Probe
 
 Jede Probe hinterlässt einen KI-Bericht. Vor dem Auftritt deshalb immer:
