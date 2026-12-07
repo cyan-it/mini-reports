@@ -10,3 +10,6 @@ data/
 .agent-log/
 .claude/settings.local.json
 .artifacts/
+
+# Office lock files
+~$*
