@@ -113,25 +113,35 @@ start screen → slides 1–4 → demo scenes 1–5 → slides 5–7 → end.
 4. **Given** the 1 s debounce (US 4.6), **Then** it still applies after every step.
 5. **Given** scene 5, **Then** the publish click is still the presenter's own click on "Ja, veröffentlichen".
 
+### User Story 8 - Questions and honesty (Priority: P1)
+
+**Acceptance Scenarios**:
+
+1. **Given** a slide, **When** the presenter presses `←` or `PageUp`, **Then** the slide goes one step back (also to
+   the previous slide). **Given** a demo scene, **Then** `←`/`PageUp` do nothing: the live state (draft, publish)
+   can't be undone, and publishing stays irreversible.
+2. **Given** scene 3, **Then** each red or green test run in the timeline is its own step (one click per run).
+3. **Given** the draft has been published, **Then** a further step shows the MCP server's **real** `tools/list`
+   answer (four tools, none that publishes, changes or deletes) instead of a faked chat reply to
+   "Veröffentliche den Bericht".
+4. **Given** the run, **Then** the teleprompter shows the elapsed talk time and the planned time of the current part
+   (from the speaker guide's schedule).
+5. **Given** `-Speed`, **Then** it only changes how fast animations run (clicks set the pace).
+
 ## Open questions (Amendment 2)
 
-- **C1 · How the slides are made**: rebuild them as HTML inside the autopilot (step-wise reveals and effects:
-  60× counting up, the stairs being built step by step, the three positions on slide 5 lighting up) or export the
-  deck as images and only add spotlights? *(Proposal: rebuild as HTML, same content and images as the deck.)*
-- **C2 · Source of truth**: after this, the slides and speaker texts live in the autopilot. What happens to the
-  `.pptx` and `sprecherleitfaden.md`? *(Proposal: the autopilot is the source; the `.pptx` stays as a frozen
-  fallback and is not updated; `sprecherleitfaden.md` points to `autopilot-guide.md` and the Word guide.)*
-- **C3 · Going back**: should `←` / `PageUp` go one step back, e.g. to show the stairs again for a question?
-  *(Proposal: yes on slides; in the demo scenes no, because the live state (draft, publish) can't be undone. There
-  `←` does nothing.)*
-- **C4 · Red/green timeline (scene 3)**: one click per test run (7 clicks) or the sequence as one step?
-  *(Proposal: one click per test run, as you asked for every highlight.)*
-- **C5 · "Veröffentliche den Bericht"**: the speaker guide has a step where Claude is asked to publish and can't.
-  The autopilot has no real LLM. *(Proposal: after publishing, show the real `tools/list` answer of the MCP server –
-  "4 Tools: list, get, query, create_report_draft – kein Veröffentlichen" – instead of a faked chat answer.)*
-- **C6 · Talk clock**: show elapsed time and the planned time of the current part (from the speaker guide) on the
-  teleprompter? *(Proposal: yes.)*
-- **C7 · `-Speed`**: with clicks it only changes how fast animations run. *(Proposal: keep it for that.)*
+- None.
+
+## Resolved questions (Amendment 2 review, 2026-12-07)
+
+- C1 Slides → rebuilt as HTML in the autopilot, same content and images as the deck, step-wise reveals and effects.
+- C2 Source of truth → the autopilot (`Script` + slide content). The `.pptx` stays as a frozen fallback and is not
+  updated; `sprecherleitfaden.md` gets a note pointing to `docs/autopilot-guide.md` and the Word guide.
+- C3 Going back → on slides yes (`←`/`PageUp`); in the demo no, publishing can't be undone (US 8.1).
+- C4 Red/green timeline → one click per test run (US 8.2).
+- C5 "Veröffentliche den Bericht" → show the real `tools/list` of the MCP server (US 8.3).
+- C6 Talk clock → yes (US 8.4).
+- C7 `-Speed` → kept, animations only (US 8.5).
 
 ## User Scenarios & Testing *(mandatory)*
 
