@@ -3,31 +3,28 @@ using Microsoft.Playwright;
 
 namespace MiniReports.Autopilot;
 
-/// <summary>The presenter pressed → during a scene: jump to the end of the scene (the "Weiter" stop).</summary>
-public sealed class SkipSceneException : Exception;
-
 /// <summary>The presenter pressed Esc or closed the window.</summary>
 public sealed class ExitRequestedException : Exception;
 
 /// <summary>
-/// Drives the browser like a person would, with the effects from effects.js on top:
-/// beats (caption + teleprompter + wait), stops where the presenter decides, a visible cursor before every click.
+/// Drives the browser like a person would, with the effects from effects.js and the slides from slides.js on top.
+/// Every beat ends at a stop: the presenter clicks (or presses →/PageDown/Enter) to go on, ← goes back on slides.
 /// </summary>
 public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompter, bool headless, string? screenshotDir = null)
 {
     private readonly PresenterControl _control = new(TimeProvider.System);
+    private readonly Stopwatch _talkClock = new();
     private volatile bool _paused;
-    private volatile bool _skip;
-    private volatile bool _advance;
     private volatile bool _exit;
-    private int _scene = 1;
+    private volatile int _decision; // 0 none, 1 advance, 2 back
+    private Part _part = Parts.All[0];
     private int _screenshots;
 
     public IPage Page => page;
     public Teleprompter Teleprompter => teleprompter;
     public bool ExitRequested => _exit;
 
-    /// <summary>Called from the browser (window.autopilotKey: next, click, pause, exit) and on Ctrl+C.</summary>
+    /// <summary>Called from the browser (window.autopilotKey: next, click, back, pause, exit) and on Ctrl+C.</summary>
     public void OnKey(string input)
     {
         switch (_control.Handle(input))
@@ -36,12 +33,11 @@ public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompte
                 _paused = !_paused;
                 _ = ShowProgressAsync();
                 break;
-            case PresenterAction.EndScene:
-                _skip = true;
-                _paused = false;
-                break;
             case PresenterAction.Advance:
-                _advance = true;
+                _decision = 1;
+                break;
+            case PresenterAction.Back:
+                _decision = 2;
                 break;
             case PresenterAction.Exit:
                 _exit = true;
@@ -49,89 +45,89 @@ public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompte
         }
     }
 
-    /// <summary>Waits <paramref name="seconds"/> at speed 1, scaled by the speed factor; pause stops the clock.</summary>
-    public Task WaitAsync(double seconds) => WaitRawAsync(pacing.Scale(TimeSpan.FromSeconds(seconds)));
+    public void StartTalkClock() => _talkClock.Start();
 
-    private async Task WaitRawAsync(TimeSpan wait)
+    private string Clock() => TalkClock.Format(_talkClock.Elapsed, _part);
+
+    /// <summary>Waits for an animation (scaled by the speed factor); pause stops the clock.</summary>
+    public async Task WaitAsync(double seconds)
     {
+        var wait = pacing.Scale(TimeSpan.FromSeconds(seconds));
         var clock = Stopwatch.StartNew();
         while (clock.Elapsed < wait || _paused)
         {
-            ThrowIfInterrupted();
+            ThrowIfExit();
             if (_paused)
                 clock.Stop();
             else if (!clock.IsRunning)
                 clock.Start();
             await Task.Delay(100);
         }
-        ThrowIfInterrupted();
+        ThrowIfExit();
     }
 
-    private void ThrowIfInterrupted()
+    private void ThrowIfExit()
     {
         if (_exit || page.IsClosed)
             throw new ExitRequestedException();
-        if (_skip)
-        {
-            _skip = false;
-            throw new SkipSceneException();
-        }
     }
 
-    /// <summary>Runs one scene. Failures never end the run: a German caption says what was skipped.</summary>
-    public async Task PlayAsync(Scene scene, Func<Task> body)
+    /// <summary>Runs one demo part. Failures never end the run: a German caption says what was skipped.</summary>
+    public async Task PlayAsync(Part part, Func<Task> body)
     {
-        _scene = scene.Number;
+        _part = part;
         try
         {
             await ShowProgressAsync();
             await body();
         }
-        catch (SkipSceneException)
-        {
-            teleprompter.Status($"Szene {scene.Number} beendet (→).");
-        }
         catch (Exception e) when (e is not ExitRequestedException && !page.IsClosed && !_exit)
         {
             var reason = e is TimeoutException ? "Element nicht gefunden (Timeout)" : e.Message.Split('\n')[0];
-            var log = Teleprompter.LogDetails($"Szene {scene.Number}: {e}");
-            teleprompter.Status($"Szene {scene.Number} übersprungen: {reason} (Details: {log})");
+            var log = Teleprompter.LogDetails($"{part.Title}: {e}");
+            teleprompter.Status($"{part.Title} übersprungen: {reason} (Details: {log})");
             await TryAsync(() => SpotlightAsync(null));
-            await TryAsync(() => CaptionAsync($"Szene {scene.Number} übersprungen: {reason}", "warn"));
+            await TryAsync(() => CaptionAsync($"{part.Title} übersprungen: {reason}", "warn"));
+            await StopAsync(NextPartLabel(part), canGoBack: false);
         }
         finally
         {
-            _skip = false;
             await TryAsync(() => SpotlightAsync(null));
             await TryAsync(() => Js("ap.clearMarks(); ap.attention(null); ap.chat.close()"));
         }
     }
 
+    public static string? NextPartLabel(Part part) => Parts.After(part)?.Title;
+
     /// <summary>
-    /// Stops until the presenter clicks or presses →/PageDown/Enter (spec 004, US 4). Headless test runs go on after 1 s.
+    /// Stops until the presenter decides (spec 004, US 7). With a label the full "Weiter ▶ …" prompt shows (between
+    /// parts), otherwise a quiet pulsing dot. Returns Advance or Back. Headless test runs go on after 0.4 s.
     /// </summary>
-    public async Task StopAsync(string label)
+    public async Task<PresenterAction> StopAsync(string? label, bool canGoBack)
     {
-        _advance = false;
-        _control.EnterStop();
+        _decision = 0;
+        _control.EnterStop(canGoBack);
         try
         {
-            await Js("label => ap.gate(label)", label);
-            teleprompter.ShowStop(label);
+            await Js("([label, quiet]) => ap.gate(label, quiet)", new object?[] { label ?? "", label is null });
+            if (label is not null)
+                teleprompter.ShowStop(label);
             if (screenshotDir is not null)
-                await page.ScreenshotAsync(new() { Path = Path.Combine(screenshotDir, $"{Interlocked.Increment(ref _screenshots):D2}-stop.png") });
-            var autoAdvanceAt = headless ? DateTime.UtcNow.AddSeconds(1) : DateTime.MaxValue;
-            while (!_advance && DateTime.UtcNow < autoAdvanceAt)
             {
-                if (_exit || page.IsClosed)
-                    throw new ExitRequestedException();
-                await Task.Delay(100);
+                await Task.Delay(900);
+                await page.ScreenshotAsync(new() { Path = Path.Combine(screenshotDir, $"{Interlocked.Increment(ref _screenshots):D3}-{_part.Id}.png") });
             }
+            var autoAdvanceAt = headless ? DateTime.UtcNow.AddSeconds(0.4) : DateTime.MaxValue;
+            while (_decision == 0 && DateTime.UtcNow < autoAdvanceAt)
+            {
+                ThrowIfExit();
+                await Task.Delay(50);
+            }
+            return _decision == 2 ? PresenterAction.Back : PresenterAction.Advance;
         }
         finally
         {
             _control.LeaveStop();
-            _skip = false;
             teleprompter.ClearStop();
             await TryAsync(() => Js("ap.gate(null)"));
         }
@@ -145,7 +141,7 @@ public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompte
 
     // ---- Navigation ----
 
-    /// <summary>Full page load (the overlay is injected again by the init script).</summary>
+    /// <summary>Full page load (overlay and slides are injected again by the init script).</summary>
     public async Task GoToAsync(string path)
     {
         await page.GotoAsync(path);
@@ -153,52 +149,53 @@ public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompte
         await ShowProgressAsync();
     }
 
-    public Task ShowProgressAsync() =>
-        Js("([current, titles, paused]) => ap.progress(current, titles, paused)",
-            new object[] { _scene, Scenes.All.Select(s => s.Title).ToArray(), _paused });
+    /// <summary>The pill bottom left only shows during the demo.</summary>
+    public Task ShowProgressAsync()
+    {
+        var demo = Parts.All.Where(p => p.Kind == PartKind.Demo).ToList();
+        var index = demo.IndexOf(_part);
+        return index < 0
+            ? Js("ap.progress(null)")
+            : Js("([current, titles, paused]) => ap.progress(current, titles, paused)",
+                new object[] { index + 1, demo.Select(p => p.Title.Split(" · ")[1]).ToArray(), _paused });
+    }
 
     // ---- Beats ----
 
-    /// <summary>Shows the beat's caption (placeholders filled with <paramref name="args"/>) and its teleprompter text.</summary>
+    /// <summary>
+    /// Shows the beat: caption bar (demo only; slides speak for themselves) and teleprompter text.
+    /// Placeholders in the caption are filled with <paramref name="args"/>.
+    /// </summary>
     public async Task SayAsync(string id, params object[] args)
     {
         var beat = Script.Get(id);
+        _part = Parts.Get(beat.Part);
         var caption = args.Length == 0 ? beat.Caption : string.Format(beat.Caption, args);
-        teleprompter.Show(beat, caption);
-        await CaptionAsync(caption, beat.Kind);
+        teleprompter.Show(beat, caption, Clock());
+        if (_part.Kind == PartKind.Demo)
+            await CaptionAsync(caption, beat.Kind);
+        else
+            await Js("ap.caption('')");
     }
 
-    /// <summary>Say, then hold for the beat's length.</summary>
+    /// <summary>Say, then stop. The last beat of a part names the next part in the prompt.</summary>
     public async Task BeatAsync(string id, params object[] args)
     {
         await SayAsync(id, args);
-        await WaitAsync(Script.Get(id).Seconds);
+        var beat = Script.Get(id);
+        await StopAsync(Script.IsLastOfPart(beat) ? NextPartLabel(Parts.Get(beat.Part)) : null, canGoBack: false);
     }
 
     // ---- Effects ----
 
     public Task Js(string script, object? arg = null) => page.EvaluateAsync(script, arg);
 
-    public async Task CaptionAsync(string text, string kind = "info")
-    {
-        await Js("([text, kind]) => ap.caption(text, kind)", new object[] { text, kind });
-        if (screenshotDir is not null)
-            _ = ScreenshotLaterAsync();
-    }
+    public Task CaptionAsync(string text, string kind = "info") =>
+        Js("([text, kind]) => ap.caption(text, kind)", new object[] { text, kind });
 
-    /// <summary>Testing aid (--screenshots): one picture per caption, once it has slid in.</summary>
-    public async Task ScreenshotLaterAsync(string? name = null)
-    {
-        if (screenshotDir is null)
-            return;
-        var file = Path.Combine(screenshotDir, $"{Interlocked.Increment(ref _screenshots):D2}-{name ?? $"scene{_scene}"}.png");
-        await Task.Delay(1200);
-        try { await page.ScreenshotAsync(new() { Path = file }); }
-        catch (PlaywrightException) { /* page closed or navigating */ }
-    }
-
-    public Task TitleCardAsync(Scene scene, string subtitle) =>
-        Js("([n, title, sub]) => ap.titleCard(n, title, sub)", new object[] { scene.Number, scene.Title, subtitle });
+    public Task TitleCardAsync(Part part, string subtitle) =>
+        Js("([kicker, title, sub]) => ap.titleCard(kicker, title, sub)",
+            new object[] { part.Title.Split(" · ")[0], part.Title.Split(" · ")[1], subtitle });
 
     public Task SpotlightAsync(ILocator? target) =>
         target is null ? Js("ap.spotlight(null)") : target.EvaluateAsync("el => ap.spotlight(el)");
@@ -223,6 +220,10 @@ public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompte
         await Js("([x, y]) => ap.cursorTo(x, y)", new object[] { box.X + box.Width / 2, box.Y + box.Height / 2 });
     }
 
-    /// <summary>Waits without the speed factor, for things outside the autopilot's control (the presenter's click).</summary>
-    public Task PollAsync() => WaitRawAsync(TimeSpan.FromMilliseconds(300));
+    /// <summary>Polls without the speed factor, for things outside the autopilot's control (the presenter's click).</summary>
+    public Task PollAsync() => Task.Delay(300).ContinueWith(_ => ThrowIfExit());
+
+    /// <summary>Slides: shows step <paramref name="step"/> of slide <paramref name="slide"/>; going back renders without animation.</summary>
+    public Task ShowSlideAsync(int slide, int step, bool animate) =>
+        Js("([n, step, animate]) => apSlides.show(n, step, animate)", new object[] { slide, step, animate });
 }

@@ -57,7 +57,7 @@ public sealed class AutopilotTests
         Assert.Throws<ArgumentException>(() => AutopilotOptions.Parse(["--publish"]));
     }
 
-    // ---- Pacing and scenes ----
+    // ---- Pacing (animations only, Amendment 2) ----
 
     [Theory]
     [InlineData(1.0, 3000)]
@@ -66,25 +66,6 @@ public sealed class AutopilotTests
     public void Pacing_divides_every_wait_by_the_speed(double speed, int expectedMs)
     {
         Assert.Equal(TimeSpan.FromMilliseconds(expectedMs), new Pacing(speed).Scale(TimeSpan.FromSeconds(3)));
-    }
-
-    [Fact]
-    public void Scenes_play_in_the_order_of_the_spec()
-    {
-        Assert.Equal(
-            ["Spec", "Review", "Agent Loop", "KI-Entwurf", "Mensch entscheidet"],
-            Scenes.All.Select(s => s.Title));
-        Assert.Equal([1, 2, 3, 4, 5], Scenes.All.Select(s => s.Number));
-    }
-
-    [Fact]
-    public void Scene_lengths_follow_their_beats_and_add_up_to_about_five_minutes()
-    {
-        foreach (var scene in Scenes.All)
-            Assert.True(scene.Length >= TimeSpan.FromSeconds(Script.All.Where(b => b.Scene == scene.Number).Sum(b => b.Seconds)));
-
-        var total = Scenes.All.Aggregate(TimeSpan.Zero, (sum, s) => sum + s.Length);
-        Assert.InRange(total, TimeSpan.FromMinutes(4), TimeSpan.FromMinutes(6));
     }
 
     // ---- Draft request (scene 4) ----

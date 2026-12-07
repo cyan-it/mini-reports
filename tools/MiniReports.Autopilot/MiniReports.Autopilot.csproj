@@ -12,6 +12,8 @@
   <ItemGroup>
     <!-- Injected into the autopilot's own browser window; the app never sees it. -->
     <None Include="effects.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="slides.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="slides\*.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

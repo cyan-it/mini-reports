@@ -19,7 +19,8 @@ catch (ArgumentException e)
     return 2;
 }
 
-var effects = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "effects.js"));
+var effects = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "effects.js")) + Environment.NewLine +
+              File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "slides.js"));
 
 IPlaywright playwright;
 IBrowser browser;
@@ -48,8 +49,8 @@ using (playwright)
     {
         var probe = await browser.NewPageAsync();
         await probe.AddScriptTagAsync(new() { Content = effects });
-        var ok = await probe.EvaluateAsync<bool>("typeof window.ap === 'object'");
-        Console.WriteLine(ok ? $"Autopilot bereit: Microsoft Edge {browser.Version}" : "effects.js lädt nicht.");
+        var ok = await probe.EvaluateAsync<bool>("typeof window.ap === 'object' && typeof window.apSlides === 'object'");
+        Console.WriteLine(ok ? $"Autopilot bereit: Microsoft Edge {browser.Version}" : "effects.js oder slides.js lädt nicht.");
         return ok ? 0 : 1;
     }
 
@@ -61,6 +62,19 @@ using (playwright)
     });
     context.SetDefaultTimeout(10_000);
     await context.AddInitScriptAsync($"window.__apSpeed = {options.Speed.ToString(System.Globalization.CultureInfo.InvariantCulture)};\n{effects}");
+
+    // Slide images: served to the page by the autopilot itself, so the app needs no change (spec 004, plan Amendment 2).
+    await context.RouteAsync("**/__autopilot/**", async route =>
+    {
+        var name = Path.GetFileName(new Uri(route.Request.Url).AbsolutePath);
+        var file = name == "titelbild.png"
+            ? Path.Combine(FindRepoRoot(), "docs", "talk", "titelbild.png")
+            : Path.Combine(AppContext.BaseDirectory, "slides", name);
+        if (File.Exists(file))
+            await route.FulfillAsync(new() { Path = file });
+        else
+            await route.FulfillAsync(new() { Status = 404 });
+    });
 
     var page = await context.NewPageAsync();
     var teleprompter = new Teleprompter();

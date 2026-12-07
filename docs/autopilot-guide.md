@@ -1,19 +1,20 @@
-# Autopilot-Leitfaden: Sprechtext, Probe und Auftritt
+# Autopilot-Leitfaden: der ganze Talk in einem Fenster
 
-Die Demo läuft von selbst, aber **du bestimmst das Tempo**: Nach jeder Szene hält der Autopilot an und wartet,
-bis du weitermachst. Du klickst außerdem einmal selbst: „Ja, veröffentlichen“ in Szene 5.
-Claude Desktop wird nicht gebraucht.
+Folien und Demo laufen in **einem** Edge-Fenster: Startbildschirm → Folien 1–4 → Demo (5 Teile) → Folien 5–7.
+**Du bestimmst jeden Schritt:** Nach jedem Punkt, jeder Hervorhebung und jedem Satz wartet der Autopilot auf deinen
+Klick. Zeit für Fragen ist also immer. Einmal klickst du in der App selbst: „Ja, veröffentlichen“ in Demo 5.
+Claude Desktop und PowerPoint werden nicht gebraucht.
 
-> Die Texte unter **Sagen** kommen aus `tools/MiniReports.Autopilot/Script.cs`. Dieselben Texte zeigt der
-> Teleprompter im Terminal. Wer sie ändert, ändert sie dort; ein Test prüft, dass dieser Leitfaden passt.
+> Die Texte unter **Sagen** kommen aus `tools/MiniReports.Autopilot/Script.cs`, die Folien aus `slides.js`.
+> Dieselben Texte zeigt der Teleprompter im Terminal. Ein Test prüft, dass dieser Leitfaden zum Code passt.
+> `docs/talk/controlling-the-ai-chaos.pptx` bleibt als eingefrorener Notfall-Plan und wird nicht mehr gepflegt.
 
 ## Aufbau für den Online-Talk (zwei Monitore)
 
 - **Monitor A (geteilt):** Hier öffnet sich Edge im Vollbild. Im Videocall nur **diesen Bildschirm** teilen.
-- **Monitor B (nur für dich):** das Terminal mit dem **Teleprompter**. Schrift im Terminal groß stellen (Strg + +).
+- **Monitor B (nur für dich):** das Terminal mit dem **Teleprompter**. Schrift groß stellen (Strg + +).
 - Benachrichtigungen aus (Windows „Nicht stören“, Teams/Slack stumm).
-- Edge öffnet sich auf dem Hauptbildschirm: Monitor A in den Windows-Anzeigeeinstellungen als Hauptbildschirm
-  setzen, oder das Fenster mit Win + Umschalt + ← / → hinüberschieben und F11 drücken.
+- Edge auf dem falschen Monitor? Win + Umschalt + ← / →, dann F11.
 
 ## Vorher (ca. 2 Minuten)
 
@@ -28,42 +29,129 @@ Web-App und Claude Desktop müssen dabei geschlossen sein.
 ## Start
 
 ```powershell
-pwsh scripts/demo-autopilot.ps1               # Normaltempo
-pwsh scripts/demo-autopilot.ps1 -Speed 0.8    # noch ruhiger
+pwsh scripts/demo-autopilot.ps1               # Animationen in Normaltempo
+pwsh scripts/demo-autopilot.ps1 -Speed 0.8    # Animationen ruhiger (das Tempo der Schritte bestimmst du)
 ```
 
-Edge zeigt zuerst den **Startbildschirm** („Bereit – Klick oder → zum Start“). Du kannst in Ruhe anfangen zu reden.
+Edge zeigt zuerst den **Startbildschirm** „Controlling the (AI) Chaos“.
 
-**Sagen (Startbildschirm):** Ich zeige euch jetzt in fünf Minuten, wie bei uns eine KI mitarbeitet – und wo sie aufhören muss.
-
-Dann **Klick oder →**.
+**Sagen (Startbildschirm):** Hallo zusammen, schön, dass ihr da seid! Mit dem ersten Klick geht es los.
 
 ## Bedienung
 
-| Eingabe | Während einer Szene | Am Stopp „Weiter ▶ …“ (oben rechts) |
-|---|---|---|
-| Mausklick (irgendwo) | nichts | nächste Szene |
-| → / PageDown / Enter (auch Presenter-Fernbedienung) | Rest der Szene überspringen, zum Stopp | nächste Szene |
-| Leertaste | Pause / weiter | – |
-| Esc | Autopilot beenden | Autopilot beenden |
+| Eingabe | Wirkung |
+|---|---|
+| Mausklick (irgendwo), →, PageDown, Enter (auch Presenter-Fernbedienung) | nächster Schritt |
+| ←, PageUp | einen Schritt zurück – **nur auf Folien**; in der Demo nicht, Entwurf und Veröffentlichen lassen sich nicht rückgängig machen |
+| Leertaste | Pause / weiter (hält Animationen an) |
+| Esc | Autopilot beenden |
 
-Doppelt gedrückt? Kein Problem: Eine Sekunde nach jedem Wechsel werden weitere Eingaben ignoriert.
+- Ein **grüner pulsierender Punkt** unten rechts heißt: Der Autopilot wartet auf dich.
+- Zwischen zwei Teilen steht oben rechts **„Weiter ▶ …“** mit dem Namen des nächsten Teils.
+- Doppelt gedrückt? Kein Problem: Eine Sekunde nach jedem Schritt werden weitere Eingaben ignoriert.
+- Während eine Animation läuft, werden Klicks ignoriert.
 
 ## Teleprompter (Monitor B)
 
 Das Terminal zeigt bei jedem Schritt:
 
-- oben die Szene,
+- oben den Teil (z. B. „Folie 3 · … · Schritt 4/9“) und die **Uhr**: verstrichene Zeit und Plan, z. B.
+  `03:40 · Plan: bis 03:15 (+0:25)`,
 - groß **SAGEN:** – den Text für jetzt,
-- darunter, was das Publikum als Untertitel sieht,
+- was die Folie bzw. das Publikum gerade zeigt,
 - grau **Danach:** – den nächsten Text als Vorschau,
-- am Stopp gelb **▶ WEITER: Klick / → / PageDown / Enter**.
+- gelb **▶ WEITER** zwischen zwei Teilen.
 
 ## Sprechtext Schritt für Schritt
 
-### Szene 1 · Spec (ca. 40 s)
+### Folie 1 · Titelbild (Plan: bis 00:45)
 
-- *Bild:* Titelkarte, dann die Spec „Report comparison“.  
+- *Folie zeigt:* Titelbild: Agents im Chaos, ein Mensch mittendrin  
+  **Sagen:** Kommt euch das bekannt vor? Überall Agents, die gleichzeitig etwas wollen: Einer will mehr Features, einer trinkt Kaffee und findet Chaos völlig okay.
+
+- *Folie zeigt:* Zoom auf „Delete all?“ – angekreuzt: No  
+  **Sagen:** Einer fragt „Delete all?“ – zum Glück ist „No“ angekreuzt. Merkt euch das: In der Demo-App gibt es gar kein Löschen.
+
+- *Folie zeigt:* Zoom auf den Knopf „Stay calm“  
+  **Sagen:** Und mittendrin ein Mensch, die Hand auf dem Knopf „Stay calm“. In Prag hat sich fast jeder KI-Talk um genau diese Frage gedreht: Wie behalten wir die Kontrolle, wenn KI schneller produziert, als wir lesen können?
+
+- *Folie zeigt:* Untertitel: Wo der Mensch in der KI-getriebenen Entwicklung hingehört  
+  **Sagen:** Die Frage ist nicht, ob wir Agents nutzen. Die Frage ist, wo der Mensch die Hand auf dem Knopf hat.
+
+⏸ Danach: **„Weiter ▶ Folie 2 · Das Chaos in Zahlen“**
+
+### Folie 2 · Das Chaos in Zahlen (Plan: bis 01:45)
+
+- *Folie zeigt:* 60× zählt hoch: von 20 Mio. auf 1,2 Mrd. Commits pro Woche  
+  **Sagen:** Wie groß das Chaos ist, hat Simona Toader in Prag mit einer Zahl gezeigt: Die Commits pro Woche auf GitHub sind von 20 Millionen auf 1,2 Milliarden gestiegen. Sechzigmal so viel – und niemand von uns liest sechzigmal so schnell.
+
+- *Folie zeigt:* Jevons-Paradoxon  
+  **Sagen:** David Golverdingen hat dazu ein altes Prinzip mitgebracht, das Jevons-Paradoxon: Wird etwas effizienter, verbrauchen wir mehr davon, nicht weniger. Als Dampfmaschinen sparsamer wurden, stieg der Kohleverbrauch.
+
+- *Folie zeigt:* KI spart uns keine Arbeit: mehr Output, den jemand beurteilen muss  
+  **Sagen:** Bei KI ist es genauso: Sie spart uns keine Arbeit, sie erzeugt mehr Output – und jemand muss den beurteilen.
+
+- *Folie zeigt:* Der Engpass ist nicht mehr das Schreiben. Sondern das Entscheiden.  
+  **Sagen:** Der Engpass ist nicht mehr das Schreiben. Sondern das Entscheiden.
+
+⏸ Danach: **„Weiter ▶ Folie 3 · Wie die Branche Kontrolle sucht“**
+
+### Folie 3 · Wie die Branche Kontrolle sucht (Plan: bis 03:15)
+
+- *Folie zeigt:* Leere Treppe: von weich nach hart  
+  **Sagen:** Was tut die Branche dagegen? Ich habe aus den Talks sechs Ansätze mitgenommen und sie als Treppe sortiert, von weich nach hart.
+
+- *Folie zeigt:* Stufe 1: Anweisungen & Skills (Toader)  
+  **Sagen:** Erste Stufe: Anweisungen und Skills, also Regeln, die der Agent lesen soll.
+
+- *Folie zeigt:* Stufe 2: Specs vor Code (Toader)  
+  **Sagen:** Zweite Stufe: Specs vor dem Code, zum Beispiel mit GitHubs Spec Kit. Erst aufschreiben, was gebaut wird, dann darf der Agent loslegen.
+
+- *Folie zeigt:* Stufe 3: Governance (Golverdingen)  
+  **Sagen:** Dritte Stufe: Governance. Golverdingens Regel: Wird ein KI-Tool von mehr als zwei Leuten genutzt, muss es gemeldet werden.
+
+- *Folie zeigt:* Klammer: weich – Absprachen  
+  **Sagen:** Das ist alles wichtig. Aber es sind Absprachen – und ein Modell kann eine Anweisung ignorieren.
+
+- *Folie zeigt:* Stufe 4: Tests zuerst (Toader)  
+  **Sagen:** Ab hier wird es hart. Tests zuerst: Der Agent muss erst einen roten Test sehen, bevor Code entsteht.
+
+- *Folie zeigt:* Stufe 5: Fähigkeiten begrenzen (Duszyński)  
+  **Sagen:** Fähigkeiten begrenzen. Kajetan Duszyński hat es so gesagt: “The server sets the limits, not the model.”
+
+- *Folie zeigt:* Stufe 6: Beobachtbarkeit (Nasarre)  
+  **Sagen:** Und Beobachtbarkeit: Christophe Nasarre hat gezeigt, wie man mit Hooks jeden Schritt eines Agents mitschreibt.
+
+- *Folie zeigt:* Klammer: hart – im System verankert. Prompts sind Bitten. Architektur ist Durchsetzung.  
+  **Sagen:** Prompts sind Bitten. Architektur ist Durchsetzung. Man braucht beides, in Schichten.
+
+⏸ Danach: **„Weiter ▶ Folie 4 · Vier Talks, eine App“**
+
+### Folie 4 · Vier Talks, eine App (Plan: bis 06:30)
+
+- *Folie zeigt:* Vier Talks, eine App: Mini-Reports  
+  **Sagen:** Ich wollte wissen, ob das in der Praxis trägt. Also habe ich die Ideen aus vier Talks in eine kleine App gebaut: Mini-Reports. Eine KI darf dort Berichte entwerfen, aber nur ein Mensch darf sie veröffentlichen.
+
+- *Folie zeigt:* Tor 1: Spec + Review – Mensch schreibt „approved“  
+  **Sagen:** Erstes Tor: die Spec und ihr Review. Geplant wird erst, wenn ein Mensch „approved“ schreibt.
+
+- *Folie zeigt:* Tor 2: Agent-Loop, test-first – rot → grün  
+  **Sagen:** Zweites Tor: der Agent-Loop, test-first. Erst rot, dann grün, und ein Mensch prüft die Commits.
+
+- *Folie zeigt:* Tor 3 (live): KI-Entwurf per MCP – kein Tool zum Veröffentlichen  
+  **Sagen:** Drittes Tor, live: Die KI legt per MCP einen Entwurf an. Ein Werkzeug zum Veröffentlichen hat sie nicht.
+
+- *Folie zeigt:* Tor 4 (live): Mensch veröffentlicht – “AI drafts, humans publish.”  
+  **Sagen:** Viertes Tor, auch live: Ein Mensch klickt auf „Veröffentlichen“. Duszyński: “AI drafts, humans publish.”
+
+- *Folie zeigt:* Band: Flight Recorder – jeder Tool-Aufruf wird mitgeschrieben  
+  **Sagen:** Und darunter läuft die ganze Zeit ein Flight Recorder mit: Jeder Tool-Aufruf wird per Hook mitgeschrieben. Ich zeige es euch.
+
+⏸ Danach: **„Weiter ▶ Demo 1 · Spec“**
+
+### Demo 1 · Spec (Plan: bis 06:30)
+
+- *Bild:* Titelkarte „Demo 1 · Spec“, dann die Spec „Report comparison“.  
   *Untertitel:* Eine schwache Spec: vier Sätze, kein einziges Akzeptanzkriterium.  
   **Sagen:** So fangen viele Features an: ein paar Sätze im Ticket. Das hier ist unsere Spec für einen Berichtsvergleich – vier Sätze, sonst nichts.
 
@@ -87,11 +175,11 @@ Das Terminal zeigt bei jedem Schritt:
   *Untertitel:* „Sieht gut aus“ kann niemand testen. Also: erst ein Review.  
   **Sagen:** Wenn eine KI mit so einer Spec loslegt, rät sie. Deshalb kommt bei uns vor jedem Code ein Review.
 
-⏸ **Stopp: „Weiter ▶ Szene 2 · Review“** – Klick, →, PageDown oder Enter, wenn du fertig bist.
+⏸ Danach: **„Weiter ▶ Demo 2 · Review“**
 
-### Szene 2 · Review (ca. 50 s)
+### Demo 2 · Review (Plan: bis 06:30)
 
-- *Bild:* Cursor klickt Tab 2, Titelkarte; die Zähler 3 Blocker · 4 Major · 2 Minor pulsieren nacheinander.  
+- *Bild:* Cursor klickt Tab 2, Titelkarte; die Zähler 3 Blocker · 4 Major · 2 Minor pulsieren.  
   *Untertitel:* Ein Skill prüft die Spec gegen eine feste Checkliste.  
   **Sagen:** Das Review macht ein Skill mit einer festen Checkliste aus neun Punkten. Ergebnis: drei Blocker, vier Major, zwei Minor.
 
@@ -111,9 +199,9 @@ Das Terminal zeigt bei jedem Schritt:
   *Untertitel:* ⛔ Die KI plant erst, wenn ein Mensch „approved“ schreibt.  
   **Sagen:** Und jetzt das Wichtigste: Die KI plant erst, wenn ich wörtlich „approved“ schreibe. „Sieht gut aus“ oder „passt“ zählt nicht.
 
-⏸ **Stopp: „Weiter ▶ Szene 3 · Agent Loop“** – Klick, →, PageDown oder Enter, wenn du fertig bist.
+⏸ Danach: **„Weiter ▶ Demo 3 · Agent Loop“**
 
-### Szene 3 · Agent Loop (ca. 75 s)
+### Demo 3 · Agent Loop (Plan: bis 06:30)
 
 - *Bild:* Cursor klickt Tab 3, Titelkarte; die Kacheln zählen hoch.  
   *Untertitel:* Ein aufgezeichneter Lauf: Hooks protokollieren jeden Tool-Aufruf.  
@@ -127,7 +215,7 @@ Das Terminal zeigt bei jedem Schritt:
   *Untertitel:* Die Zeitachse zeigt Test-first schwarz auf weiß.  
   **Sagen:** In der Zeitachse sieht man das Schritt für Schritt. Wir gehen die Testläufe von alt nach neu durch.
 
-- *Bild:* Spotlight auf einen roten Testlauf (kommt mehrmals, abwechselnd mit grün).  
+- *Bild:* Spotlight auf einen roten Testlauf. **Kommt mehrmals, ein Klick pro Testlauf**, abwechselnd mit grün.  
   *Untertitel:* ❌ Tests rot – jetzt erst der Code  
   **Sagen:** Rot: Der neue Test schlägt fehl. So soll es sein.
 
@@ -139,9 +227,9 @@ Das Terminal zeigt bei jedem Schritt:
   *Untertitel:* Vertrauen durch Beobachtbarkeit, nicht durch Hoffnung.  
   **Sagen:** Ich muss dem Agenten nicht blind vertrauen. Ich kann nachsehen, was er getan hat.
 
-⏸ **Stopp: „Weiter ▶ Szene 4 · KI-Entwurf“** – Klick, →, PageDown oder Enter, wenn du fertig bist.
+⏸ Danach: **„Weiter ▶ Demo 4 · KI-Entwurf“**
 
-### Szene 4 · KI-Entwurf (ca. 45 s)
+### Demo 4 · KI-Entwurf (Plan: bis 06:30)
 
 - *Bild:* Titelkarte, dann die Berichte-Liste.  
   *Untertitel:* Die Berichte-Liste. Sie aktualisiert sich alle 2 Sekunden.  
@@ -151,7 +239,7 @@ Das Terminal zeigt bei jedem Schritt:
   *Untertitel:* Der Autopilot spielt Claude: echter MCP-Server, echter Tool-Aufruf.  
   **Sagen:** Rechts spielt der Autopilot den Chat mit Claude. Der Prompt ist ganz normal: „Erstelle einen Bericht: Umsatz Q3 nach Region“.
 
-- *Bild:* Der Tool-Aufruf mit seinen Argumenten erscheint. **Stopp: „Weiter ▶ Tool-Aufruf senden“** – erst erklären, dann Klick oder →.  
+- *Bild:* Der Tool-Aufruf mit seinen Argumenten erscheint. Stopp „Weiter ▶ Tool-Aufruf senden“ – erst erklären, dann Klick.  
   *Untertitel:* Tool-Aufruf create_report_draft: Q3, abgeschlossene Bestellungen, nach Region.  
   **Sagen:** Daraus wird ein Tool-Aufruf mit klaren Argumenten: Juli bis September, nur abgeschlossene Bestellungen, nach Region. Die KI hat genau vier Tools – drei lesen, eins legt Entwürfe an.
 
@@ -163,9 +251,9 @@ Das Terminal zeigt bei jedem Schritt:
   *Untertitel:* 🤖 KI-Entwurf – erscheint ohne Neuladen. Veröffentlichen kann die KI nicht.  
   **Sagen:** Da ist er, markiert als KI-Entwurf. Veröffentlichen kann die KI nicht – dafür gibt es kein Tool.
 
-⏸ **Stopp: „Weiter ▶ Szene 5 · Mensch entscheidet“** – Klick, →, PageDown oder Enter, wenn du fertig bist.
+⏸ Danach: **„Weiter ▶ Demo 5 · Mensch entscheidet“**
 
-### Szene 5 · Mensch entscheidet (ca. 50 s)
+### Demo 5 · Mensch entscheidet (Plan: bis 06:30)
 
 - *Bild:* Titelkarte; Cursor öffnet den Entwurf, Spotlight auf die Filter.  
   *Untertitel:* Ein Mensch prüft die Zahlen: Filter …  
@@ -191,23 +279,84 @@ Das Terminal zeigt bei jedem Schritt:
   *Untertitel:* Nicht veröffentlicht – auch das ist eine Entscheidung.  
   **Sagen:** Nicht veröffentlicht – auch das ist eine Entscheidung, und sie bleibt beim Menschen.
 
-⏸ **Stopp: „Weiter ▶ Abschluss“** – Klick, →, PageDown oder Enter, wenn du fertig bist.
+- *Bild:* Das Chatfenster zeigt die **echte** Antwort von `tools/list`: vier Werkzeuge, keins zum Veröffentlichen.  
+  *Untertitel:* Die echte Werkzeugliste des MCP-Servers: kein Werkzeug zum Veröffentlichen.  
+  **Sagen:** Und wenn ich Claude bitte, selbst zu veröffentlichen? Hier ist die echte Werkzeugliste des Servers: vier Werkzeuge, keins zum Veröffentlichen. Die KI hat 90 Prozent der Arbeit gemacht – die 10 Prozent mit Verantwortung bleiben beim Menschen.
 
-### Abschluss
+⏸ Danach: **„Weiter ▶ Folie 5 · Wo sitzt der Mensch?“**
 
-- *Bild:* „AI drafts, **humans decide.**“ – bleibt stehen, bis du **Esc** drückst.  
-  **Sagen:** AI drafts, humans decide: Die KI entwirft, der Mensch entscheidet. Danke!
+### Folie 5 · Wo sitzt der Mensch? (Plan: bis 07:45)
+
+- *Folie zeigt:* Drei Positionen auf einer Linie, noch grau  
+  **Sagen:** Die Demo zeigt eine Haltung. Man kann den Menschen an drei Stellen hinsetzen.
+
+- *Folie zeigt:* Links: Überall – jeden Schritt freigeben  
+  **Sagen:** Links: überall. Der Mensch gibt jeden einzelnen Schritt frei. Klingt sicher, skaliert aber nicht – nach dem zwanzigsten Dialog klickt man nur noch auf „Ja“.
+
+- *Folie zeigt:* Rechts: Nirgends – „Hands-off“  
+  **Sagen:** Rechts: nirgends. Komplett hands-off – Agents planen, bauen und mergen allein. Das ist schnell. Aber wenn etwas schiefgeht, weiß niemand, was passiert ist.
+
+- *Folie zeigt:* Mitte: An den Toren – Absicht · Merge · Veröffentlichen  
+  **Sagen:** In Prag habe ich vor allem die Mitte gesehen. Bei David Golverdingen werden Pläne von Menschen reviewt, und Kajetan Duszyński hat es in vier Wörtern gesagt: “AI drafts, humans publish.”
+
+- *Folie zeigt:* Nicht überall. Nicht nirgends. An den Toren.  
+  **Sagen:** Nicht überall, nicht nirgends: an den Toren. Bei der Absicht, beim Merge und beim Veröffentlichen – dort, wo Verantwortung entsteht.
+
+⏸ Danach: **„Weiter ▶ Folie 6 · Was KI mit unserem Kopf macht“**
+
+### Folie 6 · Was KI mit unserem Kopf macht (Plan: bis 09:00)
+
+- *Folie zeigt:* Zwei Spalten: Die Falle · Was hilft  
+  **Sagen:** Bleibt die Frage, was das mit uns selbst macht. Drei Fallen, die ich bei mir selbst merke.
+
+- *Folie zeigt:* Falle 1: Kontextwechsel (Susanne B. L. Hou)  
+  **Sagen:** Erstens: Kontextwechsel. Susanne Hou hatte in Prag einen ganzen Talk über Fokus. Mit Agents wird das extremer: Drei laufen parallel, und jede Rückfrage reißt mich aus dem Gedanken.
+
+- *Folie zeigt:* Hilft: Fokus-Inseln  
+  **Sagen:** Was hilft, sind Fokus-Inseln: Zeit zum Denken und Zeit zum Prüfen trennen, Rückfragen gesammelt abarbeiten.
+
+- *Folie zeigt:* Falle 2: Abnick-Müdigkeit  
+  **Sagen:** Zweitens: Abnick-Müdigkeit. Nach dem zwanzigsten guten Ergebnis liest man nicht mehr richtig hin.
+
+- *Folie zeigt:* Hilft: kleine Diffs, zuerst die Tests lesen  
+  **Sagen:** Dagegen helfen kleine Diffs, zuerst die Tests lesen, und vorher festlegen, was ich prüfe.
+
+- *Folie zeigt:* Falle 3: Vom Autor zum Lektor  
+  **Sagen:** Drittens: Wir werden vom Autor zum Lektor. Weniger selbst schreiben, mehr beurteilen – das fühlt sich erst wie Kontrollverlust an.
+
+- *Folie zeigt:* Hilft: Urteilen ist die Arbeit  
+  **Sagen:** Aber Urteilen ist die Arbeit. Und einen Entwurf wegzuwerfen ist kein Scheitern.
+
+- *Folie zeigt:* Kontrolle heißt auch, die eigene Aufmerksamkeit zu steuern.  
+  **Sagen:** Kontrolle heißt auch, die eigene Aufmerksamkeit zu steuern.
+
+⏸ Danach: **„Weiter ▶ Folie 7 · Abschluss“**
+
+### Folie 7 · Abschluss (Plan: bis 10:00)
+
+- *Folie zeigt:* Roboter fragt: „Darf ich jetzt veröffentlichen?“  
+  **Sagen:** Wenn ihr drei Dinge mitnehmt: Erst spezifizieren, dann generieren. Tore sichtbar machen – ein Wort, ein Button, ein roter Test. Und Grenzen mit Architektur durchsetzen, nicht mit Prompts.
+
+- *Folie zeigt:* Mensch antwortet: „Nein. Aber danke für den Entwurf.“  
+  **Sagen:** Und so sieht das im besten Fall aus: Der Agent fragt „Darf ich jetzt veröffentlichen?“ – und der Mensch sagt: „Nein. Aber danke für den Entwurf.“
+
+- *Folie zeigt:* Zitat: Wir beherrschen KI nicht, indem wir sie bremsen …  
+  **Sagen:** Wir beherrschen KI nicht, indem wir sie bremsen. Sondern indem wir entscheiden, wo sie aufhört und der Mensch beginnt.
+
+- *Folie zeigt:* Danke! Fragen?  
+  **Sagen:** Danke! Habt ihr Fragen? (Diese Folie bleibt stehen; Esc beendet den Autopiloten.)
+
+Die letzte Folie bleibt für Fragen stehen. **Esc** beendet den Autopiloten.
 
 ## Wenn etwas schiefgeht
 
 | Problem | Was passiert / was du tust |
 |---|---|
-| Ein Schritt klappt nicht | Gelbe Zeile „Szene n übersprungen: …“, dann der Stopp. Weiterreden, Klick, weiter. |
-| Szene 4 schlägt fehl (MCP) | Szene 5 wird auch übersprungen. Esc, dann Moment 3 von Hand (`demo-runbook.md`) oder Screenshots `05`/`06`. |
-| Du verlierst den Faden | Leertaste (Pause), Teleprompter lesen, Leertaste. |
-| Zu schnell / zu langsam | Beim nächsten Mal `-Speed 0.8` bzw. `-Speed 1.2`. |
-| Edge auf dem falschen Monitor | Win + Umschalt + ← / →, dann F11. |
-| Gar nichts startet | Terminal schließen, Demo von Hand nach `demo-runbook.md`. |
+| Ein Demo-Schritt klappt nicht | Gelbe Zeile „… übersprungen: …“, dann „Weiter ▶“ zum nächsten Teil. Weiterreden. |
+| Demo 4 schlägt fehl (MCP) | Demo 5 wird auch übersprungen. Geschichte erzählen, Screenshots `demo\screenshots\05`/`06` zeigen. |
+| Du verlierst den Faden | Teleprompter lesen; nichts läuft ohne deinen Klick weiter. |
+| Eine Frage zu einer früheren Folie | ← (nur innerhalb der Folienblöcke 1–4 bzw. 5–7). |
+| Gar nichts startet | Terminal schließen, `controlling-the-ai-chaos.pptx` öffnen, Demo von Hand nach `demo-runbook.md`. |
 
 ## Nach der Probe
 

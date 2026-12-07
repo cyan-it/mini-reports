@@ -71,6 +71,18 @@ public sealed class McpToolTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Autopilot_tool_list_shows_the_four_real_tools_and_no_publish_tool()
+    {
+        var tools = await ListToolsAsync();
+
+        var text = Autopilot.ToolList.Describe(tools.Select(t => (t.Name, t.ProtocolTool.Annotations?.ReadOnlyHint == true)));
+
+        Assert.All(["list_report_definitions", "get_report_result", "query_orders", "create_report_draft"], name => Assert.Contains(name, text));
+        Assert.Contains("4 Werkzeuge", text);
+        Assert.Contains("Kein Werkzeug zum Veröffentlichen, Ändern oder Löschen.", text);
+    }
+
+    [Fact]
     public async Task There_is_no_tool_to_publish_update_or_delete()
     {
         var names = (await ListToolsAsync()).Select(t => t.Name).ToList();

@@ -12,13 +12,15 @@ public sealed class Teleprompter
     private readonly bool _redraw = !Console.IsOutputRedirected;
     private Beat? _beat;
     private string _caption = "";
+    private string _clock = "";
     private string? _stop;
     private string? _status;
 
-    public void Show(Beat beat, string caption)
+    public void Show(Beat beat, string caption, string clock)
     {
         _beat = beat;
         _caption = caption;
+        _clock = clock;
         _stop = null;
         if (_redraw)
             Render();
@@ -60,16 +62,16 @@ public sealed class Teleprompter
             return;
         Console.Clear();
         var width = Math.Clamp(Console.WindowWidth - 4, 40, 100);
-        var scene = Scenes.All.FirstOrDefault(s => s.Number == _beat.Scene);
-        var header = scene is null ? (_beat.Scene == 0 ? "Start" : "Abschluss") : $"Szene {scene.Number}/5 · {scene.Title}";
+        var part = Parts.Get(_beat.Part);
+        var step = _beat.Step is { } n ? $" · Schritt {n}/{Script.OfPart(part.Id).Count}" : "";
 
-        Write($"══ {header} ".PadRight(width, '═'), ConsoleColor.Magenta);
+        Write($"══ {part.Title}{step} ".PadRight(width - 24, '═') + $" ⏱ {_clock}", ConsoleColor.Magenta);
         Console.WriteLine();
         Write("SAGEN:", ConsoleColor.Green);
         foreach (var line in Wrap(_beat.Say, width - 2))
             Write($"  {line}", ConsoleColor.White);
         Console.WriteLine();
-        Write($"Publikum sieht: {_caption}", ConsoleColor.DarkGray);
+        Write($"{(part.Kind == PartKind.Slide ? "Folie zeigt" : "Publikum sieht")}: {_caption}", ConsoleColor.DarkGray);
 
         if (_stop is not null)
         {
@@ -89,7 +91,7 @@ public sealed class Teleprompter
             Write(_status, ConsoleColor.Cyan);
         }
         Console.WriteLine();
-        Write("Leertaste = Pause · → = Szene beenden · Esc = Ende (im Browserfenster)", ConsoleColor.DarkGray);
+        Write("Klick / → = weiter · ← = zurück (nur Folien) · Leertaste = Pause · Esc = Ende (im Browserfenster)", ConsoleColor.DarkGray);
     }
 
     private static void Write(string text, ConsoleColor color)

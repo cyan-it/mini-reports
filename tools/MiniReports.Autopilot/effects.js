@@ -19,6 +19,7 @@
 .ap-caption.warn { background: rgba(180, 83, 9, .92); }
 .ap-pill { position: absolute; left: 1.2vw; bottom: 3vh; padding: .45em .9em; border-radius: 999px; font-size: 1rem;
   color: #fff; background: rgba(17, 24, 39, .7); display: flex; gap: .5em; align-items: center; }
+.ap-pill[hidden] { display: none; }
 .ap-pill .dot { width: .6em; height: .6em; border-radius: 50%; background: rgba(255,255,255,.3); }
 .ap-pill .dot.done { background: #a78bfa; } .ap-pill .dot.now { background: #f472b6; box-shadow: 0 0 10px #f472b6; }
 .ap-pill .paused { color: #fbbf24; font-weight: 700; }
@@ -60,7 +61,10 @@
 .ap-chat .tool { border: 2px solid #d97757; border-radius: 12px; padding: .6em .8em; background: #fff7ed; animation: ap-in .4s ease-out; }
 .ap-chat .tool b { color: #c2410c; }
 .ap-chat pre { margin: .4em 0 0; font-size: .85em; white-space: pre-wrap; color: #374151; }
-.ap-chat .result { border-radius: 12px; padding: .6em .8em; background: #dcfce7; color: #14532d; font-weight: 600; animation: ap-in .4s ease-out; }
+.ap-chat .result { border-radius: 12px; padding: .6em .8em; background: #dcfce7; color: #14532d; font-weight: 600; animation: ap-in .4s ease-out; white-space: pre-line; }
+.ap-dot { position: absolute; right: 1.6vw; bottom: 3.2vh; width: 18px; height: 18px; border-radius: 50%; background: #22c55e;
+  box-shadow: 0 0 0 0 rgba(34,197,94,.6); animation: ap-dot 1.6s ease-out infinite; }
+@keyframes ap-dot { 70% { box-shadow: 0 0 0 16px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
 @keyframes ap-in { from { opacity: 0; transform: translateY(10px); } }
 .ap-end { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #fff; opacity: 0; transition: opacity 1.2s;
   background: radial-gradient(circle at 30% 20%, #7c3aed, transparent 55%), radial-gradient(circle at 75% 80%, #db2777, transparent 50%), #0f172a;
@@ -144,17 +148,20 @@
 
         progress(current, titles, paused) {
             ensure();
+            pill.hidden = !current;
+            if (!current) return;
             pill.innerHTML = '<span>Autopilot</span>' + titles.map((t, i) =>
                 `<span class="dot ${i + 1 < current ? 'done' : i + 1 === current ? 'now' : ''}" title="${t}"></span>`).join('') +
                 `<span>${current}/${titles.length} ${titles[current - 1] ?? ''}</span>` +
                 (paused ? '<span class="paused">⏸ Pause – Leertaste</span>' : '');
         },
 
-        async titleCard(number, title, subtitle) {
+        async titleCard(kicker, title, subtitle) {
             ensure();
             const el = document.createElement('div');
             el.className = 'ap-title';
-            el.innerHTML = `<div class="card"><div class="num">Szene ${number}</div><div class="name"></div><div class="sub"></div></div>`;
+            el.innerHTML = `<div class="card"><div class="num"></div><div class="name"></div><div class="sub"></div></div>`;
+            el.querySelector('.num').textContent = kicker;
             el.querySelector('.name').textContent = title;
             el.querySelector('.sub').textContent = subtitle;
             root.appendChild(el);
@@ -326,21 +333,26 @@
             requestAnimationFrame(step);
         },
 
-        // The presenter decides when to go on: a prompt top right, and a transparent layer that turns any click into
-        // "click" for the autopilot, so it never reaches the app underneath.
-        gate(label) {
+        // The presenter decides when to go on: a transparent layer turns any click into "click" for the autopilot, so it
+        // never reaches the app underneath. Between parts a prompt names the next part; after every other beat only a
+        // quiet pulsing dot shows that the autopilot waits (spec 004, US 7.3).
+        gate(label, quiet) {
             ensure();
             gate?.forEach(el => el.remove());
             gate = null;
-            if (!label) return;
+            if (!label && !quiet) return;
             const catcher = document.createElement('div');
             catcher.className = 'ap-catch';
             catcher.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); window.autopilotKey?.('click'); });
             catcher.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
             const prompt = document.createElement('div');
-            prompt.className = 'ap-gate';
-            prompt.innerHTML = `Weiter ▶ <span></span><small>Klick · → · Bild ↓ · Enter</small>`;
-            prompt.querySelector('span').textContent = label;
+            if (quiet) {
+                prompt.className = 'ap-dot';
+            } else {
+                prompt.className = 'ap-gate';
+                prompt.innerHTML = `Weiter ▶ <span></span><small>Klick · → · Bild ↓ · Enter</small>`;
+                prompt.querySelector('span').textContent = label;
+            }
             root.append(catcher, prompt);
             gate = [catcher, prompt];
         },
@@ -379,10 +391,10 @@
         },
     };
 
-    // Presenter keys (presenter remotes send PageDown/→): next, Space pauses, Esc ends. The autopilot exposes window.autopilotKey.
+    // Presenter keys (remotes send PageDown/PageUp or →/←): next, back (slides only), Space pauses, Esc ends. The autopilot exposes window.autopilotKey.
     window.addEventListener('keydown', e => {
         if (e.repeat) return;
-        const key = { ' ': 'pause', ArrowRight: 'next', PageDown: 'next', Enter: 'next', Escape: 'exit' }[e.key];
+        const key = { ' ': 'pause', ArrowRight: 'next', PageDown: 'next', Enter: 'next', ArrowLeft: 'back', PageUp: 'back', Escape: 'exit' }[e.key];
         if (!key || !window.autopilotKey) return;
         e.preventDefault();
         e.stopPropagation();

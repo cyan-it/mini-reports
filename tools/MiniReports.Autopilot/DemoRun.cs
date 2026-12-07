@@ -6,9 +6,9 @@ using ModelContextProtocol.Protocol;
 namespace MiniReports.Autopilot;
 
 /// <summary>
-/// The five scenes of spec 004 between a start screen and the end screen. Each scene only drives the browser or the
-/// real MCP server; captions and speaker texts come from <see cref="Script"/>. After every scene the presenter decides
-/// when to go on.
+/// The talk "Controlling the (AI) Chaos" as one run (spec 004, US 6): start screen, slides 1–4, the five demo parts,
+/// slides 5–7. Captions and speaker texts come from <see cref="Script"/>; every beat ends at the presenter's click.
+/// The demo only drives the browser or the real MCP server.
 /// </summary>
 public sealed class DemoRun(Director d, Task<McpClient> mcp)
 {
@@ -20,28 +20,73 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
     public async Task PlayAsync()
     {
         await d.GoToAsync("talk?tab=1");
-        await d.Js("ap.startScreen('Mini-Reports', 'Live-Demo · KI-Entwürfe, menschliche Entscheidungen')");
-        d.Teleprompter.Show(Script.Get("start"), Script.Get("start").Caption);
-        await d.ScreenshotLaterAsync("start");
-        await d.StopAsync($"Szene 1 · {Scenes.All[0].Title}");
+        await d.Js("ap.startScreen('Controlling the (AI) Chaos', 'Wo der Mensch in der KI-getriebenen Entwicklung hingehört')");
+        d.Teleprompter.Show(Script.Get("start"), Script.Get("start").Caption, "00:00");
+        await d.StopAsync(Parts.Get("slide1").Title, canGoBack: false);
+        d.StartTalkClock();
         await d.Js("ap.startScreen(null)");
 
-        Func<Task>[] bodies = [SpecAsync, ReviewAsync, AgentLoopAsync, AiDraftAsync, HumanDecidesAsync];
-        for (var i = 0; i < Scenes.All.Count; i++)
-        {
-            await d.PlayAsync(Scenes.All[i], bodies[i]);
-            await d.StopAsync(i + 1 < Scenes.All.Count ? $"Szene {i + 2} · {Scenes.All[i + 1].Title}" : "Abschluss");
-        }
+        await SlidesAsync(["slide1", "slide2", "slide3", "slide4"], final: false);
+        await d.Js("apSlides.hide()");
 
-        var end = Script.Get("end");
-        d.Teleprompter.Show(end, end.Caption);
-        await d.Js("ap.endScreen('AI drafts, humans decide.', 'Die KI entwirft. Der Mensch entscheidet.')");
+        await d.PlayAsync(Parts.Get("spec"), SpecAsync);
+        await d.PlayAsync(Parts.Get("review"), ReviewAsync);
+        await d.PlayAsync(Parts.Get("loop"), AgentLoopAsync);
+        await d.PlayAsync(Parts.Get("draft"), AiDraftAsync);
+        await d.PlayAsync(Parts.Get("human"), HumanDecidesAsync);
+
+        await d.ShowProgressAsync();
+        await SlidesAsync(["slide5", "slide6", "slide7"], final: true);
     }
 
-    // ---- Scene 1 · Spec ----
+    /// <summary>
+    /// A block of slides, one beat per step. ← goes back one step (also to the previous slide of the block).
+    /// The last slide of the talk stays for questions until Esc.
+    /// </summary>
+    private async Task SlidesAsync(string[] parts, bool final)
+    {
+        var beats = parts.SelectMany(Script.OfPart).ToList();
+        var i = 0;
+        var forward = true;
+        while (i < beats.Count)
+        {
+            var beat = beats[i];
+            await d.ShowSlideAsync(Parts.Get(beat.Part).Slide!.Value, beat.Step!.Value, forward);
+            await d.SayAsync(beat.Id);
+
+            var last = i == beats.Count - 1;
+            if (last && final)
+            {
+                d.Teleprompter.Status("Ende. Fragen beantworten; Esc im Browserfenster beendet den Autopiloten.");
+                while (await d.StopAsync(null, canGoBack: true) != PresenterAction.Back)
+                {
+                    if (d.ExitRequested || Page.IsClosed)
+                        return;
+                }
+                i--;
+                forward = false;
+                continue;
+            }
+
+            var label = Script.IsLastOfPart(beat) ? Director.NextPartLabel(Parts.Get(beat.Part)) : null;
+            if (await d.StopAsync(label, canGoBack: i > 0) == PresenterAction.Back)
+            {
+                i--;
+                forward = false;
+            }
+            else
+            {
+                i++;
+                forward = true;
+            }
+        }
+    }
+
+    // ---- Demo 1 · Spec ----
     private async Task SpecAsync()
     {
-        await d.TitleCardAsync(Scenes.All[0], "So fangen viele Features an");
+        await d.GoToAsync("talk?tab=1");
+        await d.TitleCardAsync(Parts.Get("spec"), "So fangen viele Features an");
         await d.BeatAsync("spec.intro");
 
         var spec = Page.Locator("article.markdown");
@@ -55,19 +100,19 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
         await d.BeatAsync("spec.outro");
     }
 
-    // ---- Scene 2 · Review ----
+    // ---- Demo 2 · Review ----
     private async Task ReviewAsync()
     {
         await d.ClickAsync(Page.Locator("[data-talk-tab=\"2\"]"));
         await Page.WaitForSelectorAsync(".review-counts .severity-blocker");
-        await d.TitleCardAsync(Scenes.All[1], "Ein Skill prüft die Spec gegen eine feste Checkliste");
+        await d.TitleCardAsync(Parts.Get("review"), "Ein Skill prüft die Spec gegen eine feste Checkliste");
         await d.SayAsync("review.intro");
         foreach (var severity in (string[])["blocker", "major", "minor"])
         {
             await d.PulseAsync(Page.Locator($".review-counts .severity-{severity}"));
-            await d.WaitAsync(1.5);
+            await d.WaitAsync(1.2);
         }
-        await d.WaitAsync(Script.Get("review.intro").Seconds);
+        await d.StopAsync(null, canGoBack: false);
 
         var blockers = Page.Locator("li.finding-blocker");
         var count = await blockers.CountAsync();
@@ -82,16 +127,16 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
         await d.BeatAsync("review.gate");
     }
 
-    // ---- Scene 3 · Agent Loop ----
+    // ---- Demo 3 · Agent Loop ----
     private async Task AgentLoopAsync()
     {
         await d.ClickAsync(Page.Locator("[data-talk-tab=\"3\"]"));
         await Page.WaitForSelectorAsync(".run-tiles");
-        await d.TitleCardAsync(Scenes.All[2], "Der Agent arbeitet – und alles wird aufgezeichnet");
+        await d.TitleCardAsync(Parts.Get("loop"), "Der Agent arbeitet – und alles wird aufgezeichnet");
         await d.SayAsync("loop.intro");
         await Page.Locator(".run-tile .value").First.EvaluateAsync(
             "(_, els) => ap.countUp(els, 2500)", await Page.Locator(".run-tile .value").ElementHandlesAsync());
-        await d.WaitAsync(Script.Get("loop.intro").Seconds - 2.5);
+        await d.StopAsync(null, canGoBack: false);
 
         await d.SpotlightAsync(Page.Locator(".run-tile.cat-green"));
         await d.BeatAsync("loop.redgreen");
@@ -101,7 +146,7 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
         await Page.WaitForSelectorAsync(".run-timeline");
         await d.BeatAsync("loop.timeline");
 
-        // Oldest first, so the story reads red → green → red → green.
+        // Oldest first, so the story reads red → green → red → green; one click per test run.
         var results = Page.Locator(".timeline-item.cat-fail, .timeline-item.cat-pass");
         for (var i = await results.CountAsync() - 1; i >= 0; i--)
         {
@@ -114,24 +159,24 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
         await d.BeatAsync("loop.outro");
     }
 
-    // ---- Scene 4 · KI-Entwurf ----
+    // ---- Demo 4 · KI-Entwurf ----
     private async Task AiDraftAsync()
     {
         await d.GoToAsync("reports");
-        await d.TitleCardAsync(Scenes.All[3], "Die KI legt einen Bericht an – über MCP");
+        await d.TitleCardAsync(Parts.Get("draft"), "Die KI legt einen Bericht an – über MCP");
         await d.BeatAsync("draft.list");
 
         await d.Js("ap.chat.open()");
         await d.SayAsync("draft.prompt");
-        await d.WaitAsync(1);
+        await d.WaitAsync(0.8);
         await Page.EvaluateAsync("text => ap.chat.type(text)", DraftRequest.Prompt);
-        await d.WaitAsync(Script.Get("draft.prompt").Seconds);
+        await d.StopAsync(null, canGoBack: false);
 
         var args = DraftRequest.Arguments(DateOnly.FromDateTime(DateTime.Today));
         await Page.EvaluateAsync("([name, args]) => ap.chat.tool(name, args)",
             new object[] { "create_report_draft", JsonSerializer.Serialize(args, IndentedJson) });
         await d.SayAsync("draft.tool");
-        await d.StopAsync("Tool-Aufruf senden");
+        await d.StopAsync("Tool-Aufruf senden", canGoBack: false);
 
         var client = await mcp.WaitAsync(TimeSpan.FromSeconds(30));
         var result = await client.CallToolAsync("create_report_draft", args);
@@ -145,7 +190,7 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
         await d.SayAsync("draft.result");
         var row = Page.Locator(Selectors.ReportRow(_draftId.Value));
         await row.WaitForAsync();
-        await d.WaitAsync(Script.Get("draft.result").Seconds);
+        await d.StopAsync(null, canGoBack: false);
         await d.Js("ap.chat.close()");
 
         await d.SpotlightAsync(row);
@@ -153,13 +198,13 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
         await d.SpotlightAsync(null);
     }
 
-    // ---- Scene 5 · Mensch entscheidet ----
+    // ---- Demo 5 · Mensch entscheidet ----
     private async Task HumanDecidesAsync()
     {
         if (_draftId is not { } id)
-            throw new InvalidOperationException("kein KI-Entwurf aus Szene 4");
+            throw new InvalidOperationException("kein KI-Entwurf aus Demo 4");
 
-        await d.TitleCardAsync(Scenes.All[4], "Die KI entwirft. Ein Mensch prüft und entscheidet.");
+        await d.TitleCardAsync(Parts.Get("human"), "Die KI entwirft. Ein Mensch prüft und entscheidet.");
         await d.ClickAsync(Page.Locator($"a[href=\"reports/{id}\"]"));
         await Page.WaitForSelectorAsync(".bar-chart");
 
@@ -174,7 +219,7 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
         await d.ClickAsync(Page.GetByText("← Alle Berichte"));
         var row = Page.Locator(Selectors.ReportRow(id));
         await row.WaitForAsync();
-        await d.WaitAsync(1.5);
+        await d.WaitAsync(1);
         await d.ClickAsync(row.GetByRole(AriaRole.Button, new() { Name = "Veröffentlichen", Exact = true }));
 
         var confirm = row.GetByRole(AriaRole.Button, new() { Name = "Ja, veröffentlichen", Exact = true });
@@ -200,6 +245,15 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
             await d.BeatAsync("human.cancelled");
         }
         await d.SpotlightAsync(null);
+
+        // US 8.3: no faked answer to "Veröffentliche den Bericht" – the server's real tool list instead.
+        var client = await mcp.WaitAsync(TimeSpan.FromSeconds(30));
+        var tools = await client.ListToolsAsync();
+        await d.Js("ap.chat.open()");
+        await Page.EvaluateAsync("text => ap.chat.result(text)",
+            ToolList.Describe(tools.Select(t => (t.Name, t.ProtocolTool.Annotations?.ReadOnlyHint == true))));
+        await d.BeatAsync("human.tools");
+        await d.Js("ap.chat.close()");
     }
 
     /// <summary>
