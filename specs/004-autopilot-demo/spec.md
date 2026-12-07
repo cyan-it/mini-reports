@@ -2,7 +2,7 @@
 
 **Feature Branch**: `main` (small commits, approved by the presenter)
 **Created**: 2026-12-07
-**Status**: Draft – Amendment 4 (2026-12-07) needs approval. The original version and Amendments 1–3 were approved on 2026-12-07.
+**Status**: Approved (2026-12-07; Amendments 1–4 approved 2026-12-07)
 **Input**: "For the presentation I'd like to have a demo of the app that will more or less run 'on its own'
 and not need to click or type anything. If we have some 'fanciness' via effects or whatever that would be a
 nice extra."
