@@ -2,7 +2,7 @@
 
 **Feature Branch**: `main` (small commits, approved by the presenter)
 **Created**: 2026-12-07
-**Status**: Approved (2026-12-07; Amendment 1 approved 2026-12-07)
+**Status**: Draft – Amendment 2 (2026-12-07) needs approval. The original version and Amendment 1 were approved on 2026-12-07.
 **Input**: "For the presentation I'd like to have a demo of the app that will more or less run 'on its own'
 and not need to click or type anything. If we have some 'fanciness' via effects or whatever that would be a
 nice extra."
@@ -75,6 +75,63 @@ change accordingly):
    The audience never sees it in the browser window. If the output is redirected (tests), it prints plain lines.
 3. **Given** the speaker text, **Then** it lives in one place in the code (one list of beats with caption and
    speaker text) and the guide is checked against it by a unit test, so guide and run can't drift apart.
+
+## Amendment 2 (after the second rehearsal, 2026-12-07)
+
+**Input**: "Merge the PowerPoint presentation and this app run-through. Probably in the ps1 file, since PowerPoint
+can't do all the cool stuff. Let me click for each new step/highlight with explanation in the app. I want to control
+the tempo and allow for potential questions."
+
+### User Story 6 - The whole talk in one window (Priority: P1)
+
+The talk "Controlling the (AI) Chaos" (`docs/talk/controlling-the-ai-chaos.pptx`, 7 slides,
+`docs/talk/sprecherleitfaden.md`) and the demo become one run in the autopilot's Edge window:
+start screen → slides 1–4 → demo scenes 1–5 → slides 5–7 → end.
+
+**Acceptance Scenarios**:
+
+1. **Given** `scripts/demo-autopilot.ps1`, **Then** the run plays the slides and the demo scenes in that order in
+   the same full-screen window; there is no switching to PowerPoint.
+2. **Given** a slide, **Then** it shows the same texts and images as the deck (German; title and the speakers'
+   quotes in English; only the Prague speakers named on the deck), laid out for 16:9 and readable in a screen share.
+3. **Given** a slide with several points (e.g. the six stairs on slide 3, the three rows on slide 6), **Then** the
+   points appear one per step with an animation (see open question C1 for the effects).
+4. **Given** the speaker texts in `sprecherleitfaden.md`, **Then** each slide step has its text in the beat list
+   (`Script`), shown on the teleprompter and in `docs/autopilot-guide.md`, like the demo beats.
+5. **Given** the end of slide 7, **Then** it stays on screen for questions until `Esc` (it replaces the old end screen).
+
+### User Story 7 - One click per step (Priority: P1)
+
+**Acceptance Scenarios**:
+
+1. **Given** any beat (a slide point, a highlight, a caption in the demo), **Then** the autopilot shows it, runs its
+   animation, and then **waits for the presenter** (click, `→`, `PageDown`, `Enter`) before the next beat. There
+   are no timed waits between beats any more.
+2. **Given** the presenter waits (questions), **Then** nothing moves on by itself, for as long as needed.
+3. **Given** the "Weiter ▶" prompt (US 4.2), **Then** it becomes a small, quiet hint (e.g. a pulsing dot bottom
+   right) because it now appears after every beat; the full prompt is only shown between parts.
+4. **Given** the 1 s debounce (US 4.6), **Then** it still applies after every step.
+5. **Given** scene 5, **Then** the publish click is still the presenter's own click on "Ja, veröffentlichen".
+
+## Open questions (Amendment 2)
+
+- **C1 · How the slides are made**: rebuild them as HTML inside the autopilot (step-wise reveals and effects:
+  60× counting up, the stairs being built step by step, the three positions on slide 5 lighting up) or export the
+  deck as images and only add spotlights? *(Proposal: rebuild as HTML, same content and images as the deck.)*
+- **C2 · Source of truth**: after this, the slides and speaker texts live in the autopilot. What happens to the
+  `.pptx` and `sprecherleitfaden.md`? *(Proposal: the autopilot is the source; the `.pptx` stays as a frozen
+  fallback and is not updated; `sprecherleitfaden.md` points to `autopilot-guide.md` and the Word guide.)*
+- **C3 · Going back**: should `←` / `PageUp` go one step back, e.g. to show the stairs again for a question?
+  *(Proposal: yes on slides; in the demo scenes no, because the live state (draft, publish) can't be undone. There
+  `←` does nothing.)*
+- **C4 · Red/green timeline (scene 3)**: one click per test run (7 clicks) or the sequence as one step?
+  *(Proposal: one click per test run, as you asked for every highlight.)*
+- **C5 · "Veröffentliche den Bericht"**: the speaker guide has a step where Claude is asked to publish and can't.
+  The autopilot has no real LLM. *(Proposal: after publishing, show the real `tools/list` answer of the MCP server –
+  "4 Tools: list, get, query, create_report_draft – kein Veröffentlichen" – instead of a faked chat answer.)*
+- **C6 · Talk clock**: show elapsed time and the planned time of the current part (from the speaker guide) on the
+  teleprompter? *(Proposal: yes.)*
+- **C7 · `-Speed`**: with clicks it only changes how fast animations run. *(Proposal: keep it for that.)*
 
 ## User Scenarios & Testing *(mandatory)*
 
