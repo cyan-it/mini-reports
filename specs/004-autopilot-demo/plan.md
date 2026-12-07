@@ -36,3 +36,15 @@ A separate console project drives a real browser with Playwright and talks to th
 | Presenter control | `PresenterControl.cs` | Pure state machine: inputs `next` (→/PageDown/Enter), `click`, `pause`, `exit`. At a stop `next`/`click` advance; in a scene `next` ends the scene and `click` is ignored; 1 s debounce after every transition (`TimeProvider`, unit-tested). |
 | Stops | `Director.GateAsync`, `effects.js` `ap.gate` / `ap.startScreen` | Prompt top right ("Weiter ▶ …") and a transparent full-screen click catcher only while waiting, so a click advances and never reaches the app. Scene padding is dropped; the stop replaces it, so `Scene.Length` becomes an estimate. Headless runs (tests) pass stops after 1 s; the publish click is never automatic. |
 | Teleprompter | `Teleprompter.cs` | Redraws the terminal on every beat (clear + coloured blocks); plain lines when output is redirected. |
+
+## Amendment 2 (approved 2026-12-07)
+
+| Concern | Where | Decision |
+|---|---|---|
+| Parts | `Parts.cs` | Ordered list of the talk: start, slides 1–4, demo scenes Spec/Review/Agent Loop/KI-Entwurf/Mensch entscheidet, slides 5–7. Each part has a kind (slide or demo) and its planned window from the speaker guide's schedule. Replaces `Scenes`. |
+| Beats | `Script.cs` | `Beat(Id, Part, Caption, Say, …)`; no `Seconds` any more – every beat ends at a stop. Slide beats carry the slide step they reveal. Speaker texts for slides come from `sprecherleitfaden.md` ("Was du sagst"), split into steps. |
+| Stops | `PresenterControl`, `Director.StopAsync` | Every beat stops. Input `back` (←/PageUp) → `Back` only where allowed (slides). Clicks/keys while an animation runs are ignored. Quiet hint (pulsing dot) after a beat, the full "Weiter ▶" prompt between parts. Headless runs pass stops after 0.4 s. |
+| Slides | `slides.js` + `slides/` assets | HTML slides drawn in the overlay (`ap.slide(n, step, animate)`), idempotent so `←` can re-render a smaller step without animation. Images extracted once from the deck into `tools/MiniReports.Autopilot/slides/`; served to the page through Playwright routing (`/__autopilot/…`), so the app itself is unchanged. |
+| Tool list | `DemoRun`, `ToolList.cs` | After publishing, the real `tools/list` of the MCP server is shown in the chat panel; formatting is pure and unit-tested against the real server in-process. |
+| Talk clock | `TalkClock.cs` | Elapsed time since the first slide and the planned end of the current part; pure, unit-tested; shown in the teleprompter header. |
+| Docs | `docs/autopilot-guide.md`, `docs/talk/sprecherleitfaden.md` | The guide's speaker texts are regenerated from `Script`; the old speaker guide gets a note that the autopilot is the source and the `.pptx` is a frozen fallback. |
