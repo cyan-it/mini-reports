@@ -2,7 +2,7 @@
 #
 #   build + tests, starts its own web app on http://localhost:5299 (the demo app on 7171 is not touched),
 #   checks /talk, /flight-recorder and /reports, starts the MCP server via scripts/mcp-server.ps1 and checks
-#   its tools, then stops everything and prints a green/red checklist. Exit code 0 only if all checks pass.
+#   its tools, checks that the autopilot's browser starts, then stops everything and prints a green/red checklist. Exit code 0 only if all checks pass.
 #
 # It builds into .artifacts/demo-check, so a running demo app or a connected MCP server can't lock the build.
 #
@@ -132,6 +132,12 @@ try {
 }
 finally {
     if ($web -and -not $web.HasExited) { Stop-Process -Id $web.Id -Force }
+}
+
+# ---- Autopilot (spec 004): only starts the browser once, never plays the demo ----
+if ($build.Ok) {
+    $autopilot = Invoke-Quiet @('dotnet', "$artifacts/bin/MiniReports.Autopilot/debug/MiniReports.Autopilot.dll", '--check')
+    Check 'Autopilot: Browser startet' $autopilot.Ok "$($autopilot.Output)".Trim()
 }
 
 # ---- Demo content ----
