@@ -1,12 +1,15 @@
-// Slides of the talk "Controlling the (AI) Chaos" (spec 004, US 6), drawn by the autopilot in its own browser window.
-// Same content as docs/talk/controlling-the-ai-chaos.pptx; images are served by the autopilot under /__autopilot/.
+// Slides of the talk "Controlling the (AI) Chaos" (spec 004, US 6, US 9–11), drawn by the autopilot in its own browser
+// window. Same content as docs/talk/controlling-the-ai-chaos.pptx, in German or English (window.__apLang); images are
+// served by the autopilot under /__autopilot/.
 // apSlides.show(n, step, animate) is idempotent: elements with data-s="k" are visible from step k on, data-lit="k"
-// lights up from step k on. Going back re-renders a smaller step without animation.
+// lights up from step k on, data-dim="k" steps back from step k on. Going back re-renders a smaller step without animation.
 (() => {
     if (window.apSlides) return;
     const speed = window.__apSpeed || 1;
     const ms = n => n / speed;
+    const t = (de, en) => window.__apLang === 'en' ? en : de;
     const A = '/__autopilot/';
+    const EASE = 'cubic-bezier(.16,1,.3,1)';
 
     const css = `
 #ap-slides { position: fixed; inset: 0; z-index: 2147482500; overflow: hidden; color: #f8fafc;
@@ -14,128 +17,119 @@
   background: radial-gradient(circle at 15% 10%, #3b1d6e 0, transparent 45%), radial-gradient(circle at 90% 90%, #6b1d4f 0, transparent 45%), #0f0c1d; }
 #ap-slides.show { opacity: 1; }
 #ap-slides.still * { transition: none !important; animation: none !important; }
-.sl { position: absolute; inset: 0; padding: 6vh 6vw; display: flex; flex-direction: column; transition: opacity .7s, transform .7s; }
+.sl { position: absolute; inset: 0; padding: 6vh 6vw; display: flex; flex-direction: column; transition: opacity .7s, transform .7s ${EASE}; }
 .sl.out { opacity: 0; transform: scale(.97); }
-.sl h1 { font-size: clamp(2rem, 4.2vw, 4.6rem); font-weight: 800; margin: 0 0 3vh; letter-spacing: -.01em;
-  background: linear-gradient(90deg, #fff, #d8b4fe 60%, #f9a8d4); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.sl .num { position: absolute; right: 2.5vw; bottom: 2.5vh; font-size: 1.1rem; opacity: .45; }
-[data-s] { opacity: 0; transform: translateY(24px); transition: opacity .7s, transform .7s cubic-bezier(.2,.9,.3,1.1); }
+.sl h1 { font-size: clamp(2rem, 4.2vw, 4.6rem); font-weight: 800; margin: 0 0 3vh; letter-spacing: -.02em; color: #f5f3ff; text-wrap: balance; }
+.sl .num { position: absolute; right: 4.2vw; bottom: 2.6vh; font-size: 1.2rem; color: #c4b5fd; }
+[data-s] { opacity: 0; transform: translateY(24px); transition: opacity .7s, transform .7s ${EASE}, filter .6s; }
 [data-s].on { opacity: 1; transform: none; }
-.src { font-size: clamp(.9rem, 1.1vw, 1.2rem); opacity: .65; margin-top: 1.2vh; font-style: italic; }
-.punch { margin-top: auto; text-align: center; font-size: clamp(1.8rem, 3.2vw, 3.6rem); font-weight: 800; line-height: 1.2; }
+[data-s].on.dim { opacity: .38; filter: saturate(.3); }
+.src { font-size: clamp(1rem, 1.15vw, 1.25rem); color: #c4b5fd; margin-top: 1.4vh; font-style: italic; }
+.punch { margin-top: auto; text-align: center; font-size: clamp(1.8rem, 3.2vw, 3.6rem); font-weight: 800; line-height: 1.2; text-wrap: balance; }
 .punch em { font-style: normal; color: #fb923c; }
-.ap-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 22px; padding: 3.5vh 2.2vw;
-  box-shadow: 0 20px 50px rgba(0,0,0,.35); backdrop-filter: blur(6px); }
+.ap-card { background: #1c1533; border: 1px solid rgba(196,181,253,.22); border-radius: 22px; padding: 3.5vh 2.2vw;
+  box-shadow: 0 18px 40px rgba(0,0,0,.35); }
 
-body:has(#ap-slides.show) .ap-gate { top: 2.5vh; font-size: 1.1rem; padding: .45em .9em; opacity: .92; }
-
-/* 1 · Titelbild */
+/* 1 · Title: the comic */
 .s1 { padding: 0; align-items: center; justify-content: center; }
-.s1-frame { position: relative; width: min(100vw, 150vh); aspect-ratio: 1536 / 1024; transition: transform 1.4s cubic-bezier(.45,0,.2,1); }
-.s1-frame img { width: 100%; height: 100%; display: block; border-radius: 6px; }
-.s1-sub { position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: clamp(1.6rem, 2.8vw, 3.2rem); font-weight: 800;
-  text-shadow: 0 4px 24px rgba(0,0,0,.9); }
-.s1-sub small { display: block; font-size: .45em; font-weight: 500; opacity: .9; margin-top: .6vh; }
-.s1-sub { background: linear-gradient(transparent, rgba(10,8,25,.92) 35%); padding: 8vh 0 1vh; bottom: 0; }
+.s1-frame { position: relative; width: min(92vw, 138vh); aspect-ratio: 1536 / 1024; margin-bottom: 9vh; }
+.s1-frame img { width: 100%; height: 100%; display: block; border-radius: 8px; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+.s1-sub { position: absolute; left: 0; right: 0; bottom: 0; padding: 4vh 6vw 2vh; text-align: center; text-wrap: balance;
+  font-size: clamp(1.6rem, 2.6vw, 3rem); font-weight: 800; line-height: 1.15;
+  background: linear-gradient(transparent, rgba(10,8,25,.9) 45%); }
+.s1-sub small { display: block; font-size: .45em; font-weight: 500; color: #ddd6fe; margin-top: .8vh; }
 
-/* 2 · Das Chaos in Zahlen */
+/* 2 · The chaos in numbers */
 .s2-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3vw; align-items: stretch; }
-.s2 .big { font-size: clamp(5rem, 12vw, 13rem); font-weight: 900; line-height: .9; color: #fb923c; text-shadow: 0 0 40px rgba(251,146,60,.4); }
-.s2 .lbl { font-size: clamp(1.4rem, 2vw, 2.2rem); font-weight: 700; margin-top: 1vh; }
+.s2 .big { font-size: clamp(5rem, 12vw, 13rem); font-weight: 900; line-height: .9; color: #fb923c; }
+.s2 .lbl { font-size: clamp(1.4rem, 2vw, 2.2rem); font-weight: 700; margin-top: 1vh; text-wrap: balance; }
 .s2 .bars { margin-top: 2.5vh; display: grid; gap: 1vh; font-size: clamp(1rem, 1.3vw, 1.4rem); }
-.s2 .bar { height: 2.6vh; border-radius: 8px; background: linear-gradient(90deg, #a78bfa, #f472b6); width: 1.6%; transition: width 2.2s cubic-bezier(.3,0,.2,1); }
+.s2 .bar { height: 2.6vh; border-radius: 8px; background: linear-gradient(90deg, #a78bfa, #f472b6); width: 1.6%; transition: width 2.2s ${EASE}; }
 .s2 .bar.grow { width: 100%; }
 .s2 h2 { font-size: clamp(1.8rem, 2.6vw, 3rem); margin: 0 0 2vh; color: #c4b5fd; }
 .s2 p { font-size: clamp(1.3rem, 1.8vw, 2.1rem); line-height: 1.35; margin: 0 0 2vh; }
 
-/* 3 · Treppe */
+/* 3 · Staircase */
 .s3-stairs { position: relative; flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.2vw; align-items: end; margin-bottom: 2vh; }
 .stair { border-radius: 16px 16px 6px 6px; padding: 2vh 1vw; transform-origin: bottom; display: flex; flex-direction: column; gap: .6vh;
   font-size: clamp(.95rem, 1.25vw, 1.45rem); line-height: 1.25; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
 .stair[data-s] { transform: scaleY(.2) translateY(40px); }
 .stair[data-s].on { transform: none; }
-.stair b { font-size: 1.15em; } .stair .n { font-size: 2.2em; font-weight: 900; opacity: .9; }
-.stair .who { margin-top: auto; font-size: .85em; opacity: .8; font-style: italic; }
+.stair b { font-size: 1.15em; text-wrap: balance; } .stair .n { font-size: 2.2em; font-weight: 900; }
+.stair .who { margin-top: auto; font-size: .75em; color: rgba(255,255,255,.72); font-style: italic; }
 .stair.soft { background: linear-gradient(180deg, #b45309, #78350f); }
 .stair.hard { background: linear-gradient(180deg, #15803d, #14532d); }
 .s3-brackets { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vw; font-size: clamp(1.1rem, 1.6vw, 1.8rem); font-weight: 700; text-align: center; }
 .s3-brackets div { border-top: 4px solid; padding-top: 1vh; }
 .s3-brackets .soft { border-color: #f59e0b; color: #fcd34d; } .s3-brackets .hard { border-color: #22c55e; color: #86efac; }
-.s3-axis { position: absolute; left: 0; top: 0; font-size: 1.3rem; opacity: .75; }
 .s3 .punch { margin-top: 2vh; }
 
-/* 4 · Vier Talks, eine App */
-.s4-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6vw; flex: 1; align-items: center; }
-.gate { position: relative; height: 100%; max-height: 46vh; display: flex; flex-direction: column; gap: 1.4vh; font-size: clamp(1rem, 1.35vw, 1.55rem); }
+/* 4 · Four talks, one app */
+.s4-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6vw; align-items: start; margin-top: 5vh; }
+.gate { position: relative; display: flex; flex-direction: column; gap: 1.4vh; font-size: clamp(1rem, 1.35vw, 1.55rem); }
 .gate .ic { font-size: 3.2em; line-height: 1; }
-.gate b { font-size: 1.3em; }
-.gate .tor { color: #86efac; font-weight: 700; }
-.gate .who { margin-top: auto; opacity: .75; font-style: italic; }
-.gate .live { position: absolute; top: 1.6vh; right: 1.2vw; background: #dc2626; color: #fff; font-weight: 800; font-size: .8em; padding: .2em .6em;
-  border-radius: 8px; animation: s4-live 1.4s ease-in-out infinite; }
-@keyframes s4-live { 50% { box-shadow: 0 0 0 8px rgba(220,38,38,.25); } }
-.s4-band { margin-top: 3vh; display: flex; gap: 1.5vw; align-items: center; font-size: clamp(1.1rem, 1.6vw, 1.8rem); padding: 2vh 2vw;
-  border-radius: 18px; background: linear-gradient(90deg, rgba(56,189,248,.18), rgba(167,139,250,.18)); border: 1px solid rgba(56,189,248,.4); }
+.gate b { font-size: 1.3em; text-wrap: balance; }
+.gate .tor { color: #86efac; font-weight: 700; text-wrap: balance; }
+.gate .who { margin-top: 2vh; color: #c4b5fd; font-style: italic; }
+.gate .live { position: absolute; top: 1.6vh; right: 1.2vw; background: #dc2626; color: #fff; font-weight: 800; font-size: .8em; padding: .2em .6em; border-radius: 8px; }
+.s4-band { margin-top: auto; display: flex; gap: 1.5vw; align-items: center; font-size: clamp(1.1rem, 1.6vw, 1.8rem); padding: 2vh 2vw;
+  border-radius: 18px; background: #16223a; border: 1px solid rgba(56,189,248,.4); }
 .s4-band .ic { font-size: 2em; }
 
-/* 5 · Wo sitzt der Mensch? */
+/* 5 · Where does the human sit? */
 .s5-line { position: relative; flex: 1; display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 2vw; align-items: center; }
-.s5-line::before { content: ''; position: absolute; left: 4%; right: 4%; top: 50%; height: 6px; border-radius: 3px;
+.s5-line::before { content: ''; position: absolute; z-index: 0; left: 4%; right: 4%; top: 50%; height: 6px; border-radius: 3px;
   background: linear-gradient(90deg, #ef4444, #22c55e 50%, #ef4444); opacity: .5; }
-.pos { position: relative; text-align: center; padding: 3vh 1.5vw; filter: grayscale(1) brightness(.6); transition: filter .8s, transform .8s, box-shadow .8s;
-  font-size: clamp(1rem, 1.4vw, 1.6rem); }
+.pos { position: relative; z-index: 1; text-align: center; padding: 3vh 1.5vw; filter: grayscale(1) brightness(.6);
+  transition: filter .8s, transform .8s ${EASE}, box-shadow .8s; font-size: clamp(1rem, 1.4vw, 1.6rem); }
 .pos b { display: block; font-size: 1.8em; margin-bottom: 1vh; }
-.pos .what { font-weight: 700; color: #fcd34d; margin-bottom: 1vh; }
+.pos .what { font-weight: 700; color: #fcd34d; margin-bottom: 1vh; text-wrap: balance; }
 .pos.lit { filter: none; }
-.pos.middle.lit { transform: scale(1.08); box-shadow: 0 0 0 4px #22c55e, 0 0 60px rgba(34,197,94,.5); }
+.pos.middle.lit { transform: scale(1.06); box-shadow: 0 0 0 4px #22c55e, 0 18px 50px rgba(34,197,94,.35); }
 .pos.middle.lit .what { color: #86efac; }
 
-/* 6 · Was KI mit unserem Kopf macht */
-.s6-table { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4vh 2vw; font-size: clamp(.95rem, 1.3vw, 1.5rem); line-height: 1.3; }
-.s6-head { font-weight: 800; font-size: 1.3em; letter-spacing: .05em; text-transform: uppercase; }
+/* 6 · What AI does to our heads */
+.s6-table { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto repeat(3, 1fr); align-content: center;
+  gap: 1.6vh 2vw; font-size: clamp(1rem, 1.4vw, 1.6rem); line-height: 1.3; }
+.s6-head { font-weight: 800; font-size: 1.2em; letter-spacing: .04em; text-transform: uppercase; }
 .s6-head.trap { color: #fca5a5; } .s6-head.help { color: #86efac; }
-.s6-table .ap-card { padding: 1.4vh 1.4vw; display: flex; gap: 1vw; align-items: center; }
+.s6-table .ap-card { padding: 2vh 1.6vw; display: flex; gap: 1.2vw; align-items: center; }
 .s6-table .ap-card .ic { font-size: 1.8em; }
 .s6-table .trap.ap-card { border-color: rgba(248,113,113,.45); } .s6-table .help.ap-card { border-color: rgba(74,222,128,.45); }
-.s6-table small { display: block; opacity: .7; font-style: italic; }
-.s6 .punch { margin-top: 2vh; font-size: clamp(1.6rem, 2.6vw, 3rem); }
+.s6-table small { display: block; color: #c4b5fd; font-style: italic; margin-top: .4vh; }
+.s6 .punch { margin-top: 3vh; font-size: clamp(1.6rem, 2.8vw, 3.2rem); }
 
-/* 7 · Abschluss */
+/* 7 · Closing */
 .s7-grid { flex: 1; display: grid; grid-template-columns: 1.3fr 1fr; gap: 4vw; align-items: center; }
-.s7-quote { font-size: clamp(2rem, 3.4vw, 3.9rem); font-weight: 800; line-height: 1.2; }
+.s7-quote { font-size: clamp(2rem, 3.4vw, 3.9rem); font-weight: 800; line-height: 1.2; text-wrap: balance; }
 .s7-quote em { font-style: normal; color: #f9a8d4; }
 .s7-thanks { font-size: clamp(2.4rem, 4.5vw, 5rem); font-weight: 900; margin-top: 4vh; color: #fb923c; }
 .s7-chat { display: grid; gap: 4vh; }
 .s7-msg { display: flex; gap: 1.2vw; align-items: center; font-size: clamp(1.2rem, 1.8vw, 2.1rem); }
 .s7-msg img { width: clamp(70px, 7vw, 130px); }
-.s7-msg .bubble { padding: 1.6vh 1.4vw; border-radius: 20px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); }
-.s7-msg.human { flex-direction: row-reverse; text-align: right; }
-.s7-msg.human .bubble { background: rgba(34,197,94,.2); border-color: rgba(34,197,94,.5); font-weight: 700; }
+.s7-msg .bubble { padding: 1.6vh 1.4vw; border-radius: 20px; background: #1c1533; border: 1px solid rgba(196,181,253,.3); text-wrap: balance; }
+.s7-msg.human { flex-direction: row-reverse; justify-content: flex-start; }
+.s7-msg.human .bubble { background: #12301f; border-color: rgba(34,197,94,.5); font-weight: 700; }
 `;
 
     const deck = {
-        1: { steps: 4,
-            html: `<div class="s1-frame"><img src="${A}titelbild.png" alt=""></div>
-                   <div class="s1-sub" data-s="4">Wo der Mensch in der KI-getriebenen Entwicklung hingehört
-                     <small>Dimitris Garofalakis · Impulse von der Update Conference Prague 2026</small></div>`,
-            // Zoom into the details of the picture: "Delete all? → No", then the "Stay calm" button.
-            onStep(el, step) {
-                const [x, y, s] = { 2: [0.79, 0.17, 2.6], 3: [0.64, 0.86, 2.6], 4: [0.5, 0.42, 0.92] }[step] ?? [0.5, 0.5, 1];
-                el.querySelector('.s1-frame').style.transform = `translate(${(0.5 - x) * s * 100}%, ${(0.5 - y) * s * 100}%) scale(${s})`;
-            } },
+        1: { steps: 1,
+            html: () => `<div class="s1-frame"><img src="${A}titelbild.png" alt="">
+                   <div class="s1-sub">${t('Wo der Mensch in der KI-getriebenen Entwicklung hingehört', 'Where humans belong in AI-driven development')}
+                     <small>Dimitris Garofalakis · ${t('Impulse von der Update Conference Prague 2026', 'Takeaways from Update Conference Prague 2026')}</small></div></div>` },
         2: { steps: 4,
-            html: `<h1>Das Chaos in Zahlen</h1>
+            html: () => `<h1>${t('Das Chaos in Zahlen', 'The chaos in numbers')}</h1>
                    <div class="s2-grid">
                      <div class="ap-card" data-s="1"><div class="big"><span class="count">60</span>×</div>
-                       <div class="lbl">mehr Commits pro Woche auf GitHub</div>
-                       <div class="bars"><div>20 Mio.</div><div class="bar"></div><div>1,2 Mrd. (ca. Sommer 2026)</div><div class="bar grow-me"></div></div>
+                       <div class="lbl">${t('mehr Commits pro Woche auf GitHub', 'more commits per week on GitHub')}</div>
+                       <div class="bars"><div>${t('20 Mio.', '20 million')}</div><div class="bar"></div><div>${t('1,2 Mrd. (ca. Sommer 2026)', '1.2 billion (around summer 2026)')}</div><div class="bar grow-me"></div></div>
                        <div class="src">Simona Toader, „Building Software with AI Done Right“</div></div>
-                     <div class="ap-card" data-s="2"><h2>⚙️ Jevons-Paradoxon</h2>
-                       <p>Wird etwas effizienter, wird mehr davon verbraucht, nicht weniger.</p>
-                       <p data-s="3">KI spart uns keine Arbeit: Sie erzeugt mehr Output, den jemand beurteilen muss.</p>
+                     <div class="ap-card" data-s="2"><h2>${t('Jevons-Paradoxon', 'Jevons paradox')}</h2>
+                       <p>${t('Wird etwas effizienter, wird mehr davon verbraucht, nicht weniger.', 'When something becomes more efficient, more of it gets used, not less.')}</p>
+                       <p data-s="3">${t('KI spart uns keine Arbeit: Sie erzeugt mehr Output, den jemand beurteilen muss.', 'AI doesn’t save us work: it creates more output that someone has to judge.')}</p>
                        <div class="src">David Golverdingen, „Adoption is the hard part“</div></div>
                    </div>
-                   <div class="punch" data-s="4">Der Engpass ist nicht mehr das Schreiben. Sondern das <em>Entscheiden</em>.</div>`,
+                   <div class="punch" data-s="4">${t('Der Engpass ist nicht mehr das Schreiben. Sondern das <em>Entscheiden</em>.', 'The bottleneck is no longer writing. It’s <em>deciding</em>.')}</div>`,
             onStep(el, step, animate) {
                 const bar = el.querySelector('.grow-me'), count = el.querySelector('.count');
                 bar.classList.toggle('grow', step >= 1);
@@ -150,61 +144,57 @@ body:has(#ap-slides.show) .ap-gate { top: 2.5vh; font-size: 1.1rem; padding: .45
                 } else count.textContent = '60';
             } },
         3: { steps: 9,
-            html: `<h1>Wie die Branche Kontrolle sucht</h1>
+            html: () => `<h1>${t('Wie die Branche Kontrolle sucht', 'How the industry seeks control')}</h1>
                    <div class="s3-stairs">
-                     <div class="s3-axis" data-s="1">weich → hart</div>
-                     ${[['1', 'Anweisungen & Skills', 'Skill-Katalog, CLAUDE.md', 'Toader', 2, 'soft', 44],
-                        ['2', 'Specs vor Code', 'Spec Kit: erst Spezifikation, dann Agent', 'Toader', 3, 'soft', 52],
-                        ['3', 'Governance', 'Tool von >2 Personen genutzt → melden', 'Golverdingen', 4, 'soft', 60],
-                        ['4', 'Tests zuerst', 'Agent lässt erst rote Tests laufen', 'Toader', 6, 'hard', 70],
-                        ['5', 'Fähigkeiten begrenzen', '“The server sets the limits, not the model.”', 'Duszyński', 7, 'hard', 80],
-                        ['6', 'Beobachtbarkeit', 'Hooks und Flight Recorder für den Agent-Loop', 'Nasarre', 8, 'hard', 90]]
-                        .map(([n, t, d, w, s, k, h]) => `<div class="stair ${k}" data-s="${s}" style="height:${h}%"><span class="n">${n}</span><b>${t}</b><span>${d}</span><span class="who">${w}</span></div>`).join('')}
+                     ${[['1', t('Anweisungen & Skills', 'Instructions & skills'), t('Skill-Katalog, CLAUDE.md', 'Skill catalogue, CLAUDE.md'), 'Toader', 2, 'soft', 44],
+                        ['2', t('Specs vor Code', 'Specs before code'), t('Spec Kit: erst Spezifikation, dann Agent', 'Spec Kit: specification first, then the agent'), 'Toader', 3, 'soft', 52],
+                        ['3', 'Governance', t('Tool von >2 Personen genutzt → melden', 'Tool used by >2 people → report it'), 'Golverdingen', 4, 'soft', 60],
+                        ['4', t('Tests zuerst', 'Tests first'), t('Agent lässt erst rote Tests laufen', 'Agent runs red tests first'), 'Toader', 6, 'hard', 70],
+                        ['5', t('Fähigkeiten begrenzen', 'Limit capabilities'), '“The server sets the limits, not the model.”', 'Duszyński', 7, 'hard', 80],
+                        ['6', t('Beobachtbarkeit', 'Observability'), t('Hooks und Flight Recorder für den Agent-Loop', 'Hooks and a flight recorder for the agent loop'), 'Nasarre', 8, 'hard', 90]]
+                        .map(([n, ti, d, w, s, k, h]) => `<div class="stair ${k}" data-s="${s}" style="height:${h}%"><span class="n">${n}</span><b>${ti}</b><span>${d}</span><span class="who">${w}</span></div>`).join('')}
                    </div>
-                   <div class="s3-brackets"><div class="soft" data-s="5">weich: Absprachen</div><div class="hard" data-s="9">hart: im System verankert</div></div>
-                   <div class="punch" data-s="9">Prompts sind Bitten. <em>Architektur ist Durchsetzung.</em></div>` },
+                   <div class="s3-brackets"><div class="soft" data-s="5">${t('weich: Absprachen', 'soft: agreements')}</div><div class="hard" data-s="9">${t('hart: im System verankert', 'hard: built into the system')}</div></div>
+                   <div class="punch" data-s="9">${t('Prompts sind Bitten. <em>Architektur ist Durchsetzung.</em>', 'Prompts are requests. <em>Architecture is enforcement.</em>')}</div>` },
         4: { steps: 6,
-            html: `<h1>Vier Talks, eine App: Mini-Reports</h1>
+            html: () => `<h1>${t('Vier Talks, eine App: Mini-Reports', 'Four talks, one app: Mini-Reports')}</h1>
                    <div class="s4-row">
-                     ${[['📝', 'Spec + Review', 'Tor: Mensch schreibt „approved“', 'Toader · Golverdingen', 2, false],
-                        ['🔁', 'Agent-Loop, test-first', 'Tor: rot → grün, Commits prüfen', 'Toader', 3, false],
-                        ['🤖', 'KI-Entwurf per MCP', 'Tor: kein Tool zum Veröffentlichen', 'Duszyński', 4, true],
-                        ['🧑', 'Mensch veröffentlicht', 'Tor: Klick auf „Veröffentlichen“', 'Duszyński: “AI drafts, humans publish.”', 5, true]]
-                        .map(([i, t, g, w, s, live]) => `<div class="ap-card gate" data-s="${s}">${live ? '<span class="live">LIVE</span>' : ''}<span class="ic">${i}</span><b>${t}</b><span class="tor">${g}</span><span class="who">${w}</span></div>`).join('')}
+                     ${[['📝', 'Spec + Review', t('Tor: Mensch schreibt „approved“', 'Gate: a human writes “approved”'), 'Toader · Golverdingen', 2, false],
+                        ['🔁', t('Agent‑Loop, test‑first', 'Agent loop, test‑first'), t('Tor: rot → grün, Commits prüfen', 'Gate: red → green, review commits'), 'Toader', 3, false],
+                        ['🤖', t('KI-Entwurf per MCP', 'AI draft via MCP'), t('Tor: kein Tool zum Veröffentlichen', 'Gate: no tool to publish'), 'Duszyński', 4, true],
+                        ['🧑', t('Mensch veröffentlicht', 'A human publishes'), t('Tor: Klick auf „Veröffentlichen“', 'Gate: click on “Publish”'), 'Duszyński: “AI drafts, humans publish.”', 5, true]]
+                        .map(([i, ti, g, w, s, live]) => `<div class="ap-card gate" data-s="${s}">${live ? '<span class="live">LIVE</span>' : ''}<span class="ic">${i}</span><b>${ti}</b><span class="tor">${g}</span><span class="who">${w}</span></div>`).join('')}
                    </div>
-                   <div class="s4-band" data-s="6"><span class="ic">✈️</span><span><b>Flight Recorder:</b> Jeder Tool-Aufruf wird per Hook mitgeschrieben. 33 Aufrufe, 3 × rot → grün. <i>Nasarre</i></span></div>` },
+                   <div class="s4-band" data-s="6"><span class="ic">✈️</span><span><b>Flight Recorder:</b> ${t('Jeder Tool-Aufruf wird per Hook mitgeschrieben. 33 Aufrufe, 3 × rot → grün.', 'Every tool call is recorded by a hook. 33 calls, 3 × red → green.')} <i>Nasarre</i></span></div>` },
         5: { steps: 5,
-            html: `<h1>Wo sitzt der Mensch?</h1>
+            html: () => `<h1>${t('Wo sitzt der Mensch?', 'Where does the human sit?')}</h1>
                    <div class="s5-line">
-                     <div class="ap-card pos" data-s="1" data-lit="2"><b>Überall</b><div class="what">Jeden Schritt freigeben</div><div>Skaliert nicht und endet im Abnicken.</div></div>
-                     <div class="ap-card pos middle" data-s="1" data-lit="4"><b>An den Toren</b><div class="what">Absicht · Merge · Veröffentlichen</div><div>Der Mensch entscheidet dort, wo Verantwortung entsteht.</div></div>
-                     <div class="ap-card pos" data-s="1" data-lit="3"><b>Nirgends</b><div class="what">„Hands-off“</div><div>Agents planen, bauen und mergen allein. Schnell, bis niemand mehr weiß, was passiert ist.</div></div>
+                     <div class="ap-card pos" data-s="1" data-lit="2"><b>${t('Überall', 'Everywhere')}</b><div class="what">${t('Jeden Schritt freigeben', 'Approve every step')}</div><div>${t('Skaliert nicht und endet im Abnicken.', 'Doesn’t scale and ends in rubber-stamping.')}</div></div>
+                     <div class="ap-card pos middle" data-s="1" data-lit="4"><b>${t('An den Toren', 'At the gates')}</b><div class="what">${t('Absicht · Merge · Veröffentlichen', 'Intent · merge · publish')}</div><div>${t('Der Mensch entscheidet dort, wo Verantwortung entsteht.', 'The human decides where responsibility arises.')}</div></div>
+                     <div class="ap-card pos" data-s="1" data-lit="3"><b>${t('Nirgends', 'Nowhere')}</b><div class="what">„Hands-off“</div><div>${t('Agents planen, bauen und mergen allein. Schnell, bis niemand mehr weiß, was passiert ist.', 'Agents plan, build and merge on their own. Fast, until nobody knows what happened.')}</div></div>
                    </div>
-                   <div class="punch" data-s="5">Nicht überall. Nicht nirgends. <em>An den Toren.</em></div>` },
+                   <div class="punch" data-s="5">${t('Nicht überall. Nicht nirgends. <em>An den Toren.</em>', 'Not everywhere. Not nowhere. <em>At the gates.</em>')}</div>` },
         6: { steps: 8,
-            html: `<h1>Was KI mit unserem Kopf macht</h1>
+            html: () => `<h1>${t('Was KI mit unserem Kopf macht', 'What AI does to our heads')}</h1>
                    <div class="s6-table">
-                     <div class="s6-head trap" data-s="1">Die Falle</div><div class="s6-head help" data-s="1">Was hilft</div>
-                     <div class="ap-card trap" data-s="2"><span class="ic">🔀</span><span><b>Kontextwechsel</b> <small>Susanne B. L. Hou</small>Mehrere Agents arbeiten parallel, jede Rückfrage reißt dich aus dem Gedanken.</span></div>
-                     <div class="ap-card help" data-s="3"><span class="ic">🏝️</span><span>Fokus-Inseln: Denkzeit und Prüfzeit trennen, Rückfragen gebündelt abarbeiten.</span></div>
-                     <div class="ap-card trap" data-s="4"><span class="ic">😴</span><span><b>Abnick-Müdigkeit</b> Nach dem 20. guten Ergebnis liest man nur noch quer.</span></div>
-                     <div class="ap-card help" data-s="5"><span class="ic">🔎</span><span>Kleine Diffs, zuerst die Tests lesen, vorher festlegen, was geprüft wird.</span></div>
-                     <div class="ap-card trap" data-s="6"><span class="ic">✍️</span><span><b>Vom Autor zum Lektor</b> Weniger selbst schreiben, mehr beurteilen. Das fühlt sich erst wie Kontrollverlust an.</span></div>
-                     <div class="ap-card help" data-s="7"><span class="ic">⚖️</span><span>Urteilen ist die Arbeit. Einen Entwurf zu verwerfen ist kein Scheitern.</span></div>
+                     <div class="s6-head trap" data-s="1">${t('Die Falle', 'The trap')}</div><div class="s6-head help" data-s="1">${t('Was hilft', 'What helps')}</div>
+                     <div class="ap-card trap" data-s="2" data-dim="4"><span class="ic">🔀</span><span><b>${t('Kontextwechsel', 'Context switching')}</b> ${t('Mehrere Agents arbeiten parallel, jede Rückfrage reißt dich aus dem Gedanken.', 'Several agents work in parallel, every question pulls you out of your thoughts.')}<small>Susanne B. L. Hou</small></span></div>
+                     <div class="ap-card help" data-s="3" data-dim="4"><span class="ic">🏝️</span><span>${t('Fokus-Inseln: Denkzeit und Prüfzeit trennen, Rückfragen gebündelt abarbeiten.', 'Focus islands: separate thinking time from review time, answer questions in batches.')}</span></div>
+                     <div class="ap-card trap" data-s="4" data-dim="6"><span class="ic">😴</span><span><b>${t('Abnick-Müdigkeit', 'Rubber-stamp fatigue')}</b> ${t('Nach dem 20. guten Ergebnis liest man nur noch quer.', 'After the 20th good result you only skim.')}</span></div>
+                     <div class="ap-card help" data-s="5" data-dim="6"><span class="ic">🔎</span><span>${t('Kleine Diffs, zuerst die Tests lesen, vorher festlegen, was geprüft wird.', 'Small diffs, read the tests first, decide beforehand what gets checked.')}</span></div>
+                     <div class="ap-card trap" data-s="6" data-dim="8"><span class="ic">✍️</span><span><b>${t('Vom Autor zum Lektor', 'From author to editor')}</b> ${t('Weniger selbst schreiben, mehr beurteilen. Das fühlt sich erst wie Kontrollverlust an.', 'Write less yourself, judge more. At first that feels like losing control.')}</span></div>
+                     <div class="ap-card help" data-s="7" data-dim="8"><span class="ic">⚖️</span><span>${t('Urteilen ist die Arbeit. Einen Entwurf zu verwerfen ist kein Scheitern.', 'Judging is the work. Discarding a draft is not failure.')}</span></div>
                    </div>
-                   <div class="punch" data-s="8">Kontrolle heißt auch, die eigene <em>Aufmerksamkeit</em> zu steuern.</div>` },
+                   <div class="punch" data-s="8">${t('Kontrolle heißt auch, die eigene <em>Aufmerksamkeit</em> zu steuern.', 'Control also means steering your own <em>attention</em>.')}</div>` },
         7: { steps: 4,
-            html: `<div class="s7-grid">
-                     <div><div class="s7-quote" data-s="3">„Wir beherrschen KI nicht, indem wir sie bremsen. Sondern indem wir entscheiden, <em>wo sie aufhört und der Mensch beginnt.</em>“</div>
-                       <div class="s7-thanks" data-s="4">Danke! Fragen?</div></div>
+            html: () => `<div class="s7-grid">
+                     <div><div class="s7-quote" data-s="3">${t('„Wir beherrschen KI nicht, indem wir sie bremsen. Sondern indem wir entscheiden, <em>wo sie aufhört und der Mensch beginnt.</em>“', '“We don’t master AI by slowing it down. We master it by deciding <em>where it stops and the human begins.</em>”')}</div>
+                       <div class="s7-thanks" data-s="4">${t('Danke! Fragen?', 'Thank you! Questions?')}</div></div>
                      <div class="s7-chat">
-                       <div class="s7-msg" data-s="1"><img src="${A}robot.png" alt=""><div class="bubble">Darf ich jetzt veröffentlichen?</div></div>
-                       <div class="s7-msg human" data-s="2"><img src="${A}user.png" alt=""><div class="bubble">Nein. Aber danke für den Entwurf.</div></div>
+                       <div class="s7-msg" data-s="1"><img src="${A}robot.png" alt=""><div class="bubble">${t('Darf ich jetzt veröffentlichen?', 'May I publish now?')}</div></div>
+                       <div class="s7-msg human" data-s="2"><img src="${A}user.png" alt=""><div class="bubble">${t('Nein. Aber danke für den Entwurf.', 'No. But thanks for the draft.')}</div></div>
                      </div>
-                   </div>`,
-            onStep(el, step, animate) {
-                if (step === 4 && animate) window.ap?.confetti();
-            } },
+                   </div>` },
     };
 
     let layer = null, current = 0, currentEl = null;
@@ -224,6 +214,7 @@ body:has(#ap-slides.show) .ap-gate { top: 2.5vh; font-size: 1.1rem; padding: .45
     function apply(el, slide, step, animate) {
         el.querySelectorAll('[data-s]').forEach(e => e.classList.toggle('on', step >= +e.dataset.s));
         el.querySelectorAll('[data-lit]').forEach(e => e.classList.toggle('lit', step >= +e.dataset.lit));
+        el.querySelectorAll('[data-dim]').forEach(e => e.classList.toggle('dim', step >= +e.dataset.dim));
         slide.onStep?.(el, step, animate);
     }
 
@@ -236,7 +227,7 @@ body:has(#ap-slides.show) .ap-gate { top: 2.5vh; font-size: 1.1rem; padding: .45
                 const old = currentEl;
                 currentEl = document.createElement('div');
                 currentEl.className = `sl s${n} out`;
-                currentEl.innerHTML = slide.html + (n > 1 ? `<div class="num">${n}</div>` : '');
+                currentEl.innerHTML = slide.html() + (n > 1 ? `<div class="num">${n}</div>` : '');
                 layer.appendChild(currentEl);
                 apply(currentEl, slide, 0, false);
                 if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 800); }

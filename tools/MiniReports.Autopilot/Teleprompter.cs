@@ -5,7 +5,7 @@ namespace MiniReports.Autopilot;
 /// what to say now, the caption the audience sees, the next text as a preview, and "WEITER" at a stop.
 /// When the output is redirected (tests, logs) it writes plain lines instead of redrawing.
 /// </summary>
-public sealed class Teleprompter
+public sealed class Teleprompter(string language)
 {
     private static readonly string LogFile = Path.Combine(Path.GetTempPath(), "minireports-autopilot.log");
 
@@ -28,6 +28,7 @@ public sealed class Teleprompter
             Console.WriteLine($"[{beat.Id}] {caption}");
     }
 
+    /// <summary>Only the presenter sees where the next click leads (spec 004, US 10: the audience sees just the dot).</summary>
     public void ShowStop(string label)
     {
         _stop = label;
@@ -62,27 +63,29 @@ public sealed class Teleprompter
             return;
         Console.Clear();
         var width = Math.Clamp(Console.WindowWidth - 4, 40, 100);
+        var en = language == "en";
         var part = Parts.Get(_beat.Part);
-        var step = _beat.Step is { } n ? $" · Schritt {n}/{Script.OfPart(part.Id).Count}" : "";
+        var step = _beat.Step is { } n ? $" · {(en ? "step" : "Schritt")} {n}/{Script.OfPart(part.Id).Count}" : "";
 
-        Write($"══ {part.Title}{step} ".PadRight(width - 24, '═') + $" ⏱ {_clock}", ConsoleColor.Magenta);
+        Write($"══ {part.Title.In(language)}{step} ".PadRight(width - 28, '═') + $" ⏱ {_clock}", ConsoleColor.Magenta);
         Console.WriteLine();
-        Write("SAGEN:", ConsoleColor.Green);
-        foreach (var line in Wrap(_beat.Say, width - 2))
+        Write(en ? "SAY:" : "SAGEN:", ConsoleColor.Green);
+        foreach (var line in Wrap(_beat.Say.In(language), width - 2))
             Write($"  {line}", ConsoleColor.White);
         Console.WriteLine();
-        Write($"{(part.Kind == PartKind.Slide ? "Folie zeigt" : "Publikum sieht")}: {_caption}", ConsoleColor.DarkGray);
+        var shows = part.Kind == PartKind.Slide ? (en ? "Slide shows" : "Folie zeigt") : (en ? "Audience sees" : "Publikum sieht");
+        Write($"{shows}: {_caption}", ConsoleColor.DarkGray);
 
         if (_stop is not null)
         {
             Console.WriteLine();
-            Write($"▶ WEITER: Klick / → / PageDown / Enter   →  {_stop}", ConsoleColor.Yellow);
+            Write($"▶ {(en ? "NEXT" : "WEITER")}: {(en ? "click" : "Klick")} / → / PageDown / Enter   →  {_stop}", ConsoleColor.Yellow);
         }
         if (Script.Next(_beat) is { } next)
         {
             Console.WriteLine();
-            Write("Danach:", ConsoleColor.DarkGray);
-            foreach (var line in Wrap(next.Say, width - 2))
+            Write(en ? "Next:" : "Danach:", ConsoleColor.DarkGray);
+            foreach (var line in Wrap(next.Say.In(language), width - 2))
                 Write($"  {line}", ConsoleColor.DarkGray);
         }
         if (_status is not null)
@@ -91,7 +94,9 @@ public sealed class Teleprompter
             Write(_status, ConsoleColor.Cyan);
         }
         Console.WriteLine();
-        Write("Klick / → = weiter · ← = zurück (nur Folien) · Leertaste = Pause · Esc = Ende (im Browserfenster)", ConsoleColor.DarkGray);
+        Write(en
+            ? "Click / → = next · ← = back (slides only) · Space = pause · Esc = end (in the browser window)"
+            : "Klick / → = weiter · ← = zurück (nur Folien) · Leertaste = Pause · Esc = Ende (im Browserfenster)", ConsoleColor.DarkGray);
     }
 
     private static void Write(string text, ConsoleColor color)

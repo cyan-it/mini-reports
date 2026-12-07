@@ -75,7 +75,7 @@ public sealed class McpToolTests : IAsyncLifetime
     {
         var tools = await ListToolsAsync();
 
-        var text = Autopilot.ToolList.Describe(tools.Select(t => (t.Name, t.ProtocolTool.Annotations?.ReadOnlyHint == true)));
+        var text = Autopilot.ToolList.Describe(tools.Select(t => (t.Name, t.ProtocolTool.Annotations?.ReadOnlyHint == true)), "de");
 
         Assert.All(["list_report_definitions", "get_report_result", "query_orders", "create_report_draft"], name => Assert.Contains(name, text));
         Assert.Contains("4 Werkzeuge", text);

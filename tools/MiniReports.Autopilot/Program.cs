@@ -61,7 +61,8 @@ using (playwright)
         IgnoreHTTPSErrors = true, // ASP.NET Core dev certificate
     });
     context.SetDefaultTimeout(10_000);
-    await context.AddInitScriptAsync($"window.__apSpeed = {options.Speed.ToString(System.Globalization.CultureInfo.InvariantCulture)};\n{effects}");
+    await context.AddInitScriptAsync(
+        $"window.__apSpeed = {options.Speed.ToString(System.Globalization.CultureInfo.InvariantCulture)}; window.__apLang = '{options.Language}';\n{effects}");
 
     // Slide images: served to the page by the autopilot itself, so the app needs no change (spec 004, plan Amendment 2).
     await context.RouteAsync("**/__autopilot/**", async route =>
@@ -77,8 +78,8 @@ using (playwright)
     });
 
     var page = await context.NewPageAsync();
-    var teleprompter = new Teleprompter();
-    var director = new Director(page, new Pacing(options.Speed), teleprompter, options.Headless, options.ScreenshotDir);
+    var teleprompter = new Teleprompter(options.Language);
+    var director = new Director(page, new Pacing(options.Speed), teleprompter, options.Headless, options.Language, options.ScreenshotDir);
     await context.ExposeFunctionAsync("autopilotKey", (string key) => director.OnKey(key));
     Console.CancelKeyPress += (_, e) => { e.Cancel = true; director.OnKey("exit"); };
     if (!options.Headless)
@@ -89,7 +90,9 @@ using (playwright)
     try
     {
         await new DemoRun(director, mcp).PlayAsync();
-        teleprompter.Status("Ende. Esc im Browserfenster beendet den Autopiloten.");
+        teleprompter.Status(options.Language == "en"
+            ? "End. Esc in the browser window ends the autopilot."
+            : "Ende. Esc im Browserfenster beendet den Autopiloten.");
         // Headless (tests): nobody can press Esc, so the end screen stays for a few seconds only.
         var endsAt = options.Headless ? DateTime.UtcNow.AddSeconds(4) : DateTime.MaxValue;
         while (!director.ExitRequested && !page.IsClosed && DateTime.UtcNow < endsAt)

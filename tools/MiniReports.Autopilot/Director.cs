@@ -10,7 +10,7 @@ public sealed class ExitRequestedException : Exception;
 /// Drives the browser like a person would, with the effects from effects.js and the slides from slides.js on top.
 /// Every beat ends at a stop: the presenter clicks (or presses →/PageDown/Enter) to go on, ← goes back on slides.
 /// </summary>
-public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompter, bool headless, string? screenshotDir = null)
+public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompter, bool headless, string language, string? screenshotDir = null)
 {
     private readonly PresenterControl _control = new(TimeProvider.System);
     private readonly Stopwatch _talkClock = new();
@@ -18,6 +18,9 @@ public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompte
     private volatile bool _exit;
     private volatile int _decision; // 0 none, 1 advance, 2 back
     private Part _part = Parts.All[0];
+
+    public string Language => language;
+    public AppTexts App { get; } = AppTexts.For(language);
     private int _screenshots;
 
     public IPage Page => page;
@@ -48,7 +51,7 @@ public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompte
 
     public void StartTalkClock() => _talkClock.Start();
 
-    private string Clock() => TalkClock.Format(_talkClock.Elapsed, _part);
+    private string Clock() => TalkClock.Format(_talkClock.Elapsed, _part, language);
 
     /// <summary>Waits for an animation (scaled by the speed factor); pause stops the clock.</summary>
     public async Task WaitAsync(double seconds)
@@ -84,11 +87,12 @@ public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompte
         }
         catch (Exception e) when (e is not ExitRequestedException && !page.IsClosed && !_exit)
         {
-            var reason = e is TimeoutException ? "Element nicht gefunden (Timeout)" : e.Message.Split('\n')[0];
-            var log = Teleprompter.LogDetails($"{part.Title}: {e}");
-            teleprompter.Status($"{part.Title} übersprungen: {reason} (Details: {log})");
+            var reason = e is TimeoutException ? (language == "en" ? "element not found (timeout)" : "Element nicht gefunden (Timeout)") : e.Message.Split('\n')[0];
+            var skipped = $"{part.Title.In(language)} {(language == "en" ? "skipped" : "übersprungen")}: {reason}";
+            var log = Teleprompter.LogDetails($"{part.Id}: {e}");
+            teleprompter.Status($"{skipped} (Details: {log})");
             await TryAsync(() => SpotlightAsync(null));
-            await TryAsync(() => CaptionAsync($"{part.Title} übersprungen: {reason}", "warn"));
+            await TryAsync(() => CaptionAsync(skipped, "warn"));
             await StopAsync(NextPartLabel(part), canGoBack: false);
         }
         finally
@@ -98,11 +102,11 @@ public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompte
         }
     }
 
-    public static string? NextPartLabel(Part part) => Parts.After(part)?.Title;
+    public string? NextPartLabel(Part part) => Parts.After(part)?.Title.In(language);
 
     /// <summary>
-    /// Stops until the presenter decides (spec 004, US 7). With a label the full "Weiter ▶ …" prompt shows (between
-    /// parts), otherwise a quiet pulsing dot. Returns Advance or Back. Headless test runs go on after 0.4 s.
+    /// Stops until the presenter decides (spec 004, US 7). The audience only sees a quiet pulsing dot (US 10); the label
+    /// (the next part) goes to the teleprompter only. Returns Advance or Back. Headless test runs go on after 0.4 s.
     /// </summary>
     public async Task<PresenterAction> StopAsync(string? label, bool canGoBack)
     {
@@ -110,7 +114,7 @@ public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompte
         _control.EnterStop(canGoBack);
         try
         {
-            await Js("([label, quiet]) => ap.gate(label, quiet)", new object?[] { label ?? "", label is null });
+            await Js("ap.gate(true)");
             if (label is not null)
                 teleprompter.ShowStop(label);
             if (screenshotDir is not null)
@@ -130,7 +134,7 @@ public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompte
         {
             _control.LeaveStop();
             teleprompter.ClearStop();
-            await TryAsync(() => Js("ap.gate(null)"));
+            await TryAsync(() => Js("ap.gate(false)"));
         }
     }
 
@@ -158,7 +162,7 @@ public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompte
         return index < 0
             ? Js("ap.progress(null)")
             : Js("([current, titles, paused]) => ap.progress(current, titles, paused)",
-                new object[] { index + 1, demo.Select(p => p.Title.Split(" · ")[1]).ToArray(), _paused });
+                new object[] { index + 1, demo.Select(p => p.Split(language).Name).ToArray(), _paused });
     }
 
     // ---- Beats ----
@@ -171,7 +175,7 @@ public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompte
     {
         var beat = Script.Get(id);
         _part = Parts.Get(beat.Part);
-        var caption = args.Length == 0 ? beat.Caption : string.Format(beat.Caption, args);
+        var caption = args.Length == 0 ? beat.Caption.In(language) : string.Format(beat.Caption.In(language), args);
         teleprompter.Show(beat, caption, Clock());
         if (_part.Kind == PartKind.Demo)
             await CaptionAsync(caption, beat.Kind);
@@ -194,9 +198,11 @@ public sealed class Director(IPage page, Pacing pacing, Teleprompter teleprompte
     public Task CaptionAsync(string text, string kind = "info") =>
         Js("([text, kind]) => ap.caption(text, kind)", new object[] { text, kind });
 
-    public Task TitleCardAsync(Part part, string subtitle) =>
-        Js("([kicker, title, sub]) => ap.titleCard(kicker, title, sub)",
-            new object[] { part.Title.Split(" · ")[0], part.Title.Split(" · ")[1], subtitle });
+    public Task TitleCardAsync(Part part, Text subtitle)
+    {
+        var (kicker, name) = part.Split(language);
+        return Js("([kicker, title, sub]) => ap.titleCard(kicker, title, sub)", new object[] { kicker, name, subtitle.In(language) });
+    }
 
     public Task SpotlightAsync(ILocator? target) =>
         target is null ? Js("ap.spotlight(null)") : target.EvaluateAsync("el => ap.spotlight(el)");

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MiniReports.Core.Data;
+using MiniReports.Web;
 using MiniReports.Web.Components;
 
 // "--reset-db" deletes the database and seeds it again before the app starts.
@@ -7,6 +8,9 @@ var resetDb = args.Contains("--reset-db");
 args = args.Where(a => a != "--reset-db").ToArray();
 
 var builder = WebApplication.CreateBuilder(args);
+
+// UI language: German by default, English with MINIREPORTS_LANG=en (spec 004, US 11.4).
+UiText.Configure(Environment.GetEnvironmentVariable(UiText.SettingName));
 
 var databaseFile = RepoPaths.DatabaseFile();
 builder.Services.AddDbContextFactory<MiniReportsDbContext>(options => options.UseSqlite($"Data Source={databaseFile}"));

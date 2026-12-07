@@ -8,7 +8,9 @@ public sealed record DraftFilters(string From, string To, string Status);
 /// </summary>
 public static class DraftRequest
 {
-    public const string Prompt = "Erstelle einen Bericht: Umsatz Q3 nach Region";
+    public static string Prompt(string language) => language == "en"
+        ? "Create a report: revenue Q3 by region"
+        : "Erstelle einen Bericht: Umsatz Q3 nach Region";
 
     /// <summary>"Q3" without a year: the most recent Q3 that has already ended.</summary>
     public static (DateOnly From, DateOnly To) MostRecentEndedQ3(DateOnly today)
@@ -18,13 +20,16 @@ public static class DraftRequest
     }
 
     /// <summary>Revenue ("Umsatz") means status Completed; "nach Region" means grouping Region.</summary>
-    public static Dictionary<string, object?> Arguments(DateOnly today)
+    public static Dictionary<string, object?> Arguments(DateOnly today, string language = "de")
     {
         var (from, to) = MostRecentEndedQ3(today);
+        var en = language == "en";
         return new()
         {
-            ["name"] = $"Umsatz Q3 {from.Year} nach Region",
-            ["description"] = $"Umsatz der abgeschlossenen Bestellungen von Juli bis September {from.Year}, je Region.",
+            ["name"] = en ? $"Revenue Q3 {from.Year} by region" : $"Umsatz Q3 {from.Year} nach Region",
+            ["description"] = en
+                ? $"Revenue of completed orders from July to September {from.Year}, per region."
+                : $"Umsatz der abgeschlossenen Bestellungen von Juli bis September {from.Year}, je Region.",
             ["filters"] = new DraftFilters(from.ToString("yyyy-MM-dd"), to.ToString("yyyy-MM-dd"), "Completed"),
             ["grouping"] = "Region",
         };

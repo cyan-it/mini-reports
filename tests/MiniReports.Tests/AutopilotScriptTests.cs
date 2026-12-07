@@ -1,12 +1,13 @@
 using System.Text.RegularExpressions;
 using MiniReports.Autopilot;
 using MiniReports.Core.Data;
+using MiniReports.Web;
 
 namespace MiniReports.Tests;
 
 /// <summary>
-/// The talk as one run (spec 004, Amendments 1 and 2): parts, the speaker script, the presenter's control,
-/// the talk clock and the honest tool list.
+/// The talk as one run (spec 004, Amendments 1–3): parts, the bilingual speaker script, the presenter's control,
+/// the talk clock, the honest tool list and the app words the autopilot relies on.
 /// </summary>
 public sealed class AutopilotScriptTests
 {
@@ -15,13 +16,20 @@ public sealed class AutopilotScriptTests
     // ---- Parts ----
 
     [Fact]
-    public void The_talk_runs_slides_1_to_4_then_the_demo_then_slides_5_to_7()
+    public void The_talk_opens_with_the_comic_then_slides_then_the_demo_then_slides()
     {
         Assert.Equal(
-            ["start", "slide1", "slide2", "slide3", "slide4", "spec", "review", "loop", "draft", "human", "slide5", "slide6", "slide7"],
+            ["slide1", "slide2", "slide3", "slide4", "spec", "review", "loop", "draft", "human", "slide5", "slide6", "slide7"],
             Parts.All.Select(p => p.Id));
         Assert.Equal([1, 2, 3, 4, 5, 6, 7], Parts.All.Where(p => p.Kind == PartKind.Slide).Select(p => p.Slide!.Value));
         Assert.Equal(5, Parts.All.Count(p => p.Kind == PartKind.Demo));
+    }
+
+    [Fact]
+    public void The_comic_title_is_one_step_without_zooms()
+    {
+        Assert.Single(Script.OfPart("slide1"));
+        Assert.Equal("slide1", Script.All[0].Part);
     }
 
     [Fact]
@@ -39,33 +47,56 @@ public sealed class AutopilotScriptTests
         Assert.Equal("10:00", End("slide7"));
     }
 
+    [Fact]
+    public void Every_part_has_a_german_and_an_english_title()
+    {
+        Assert.All(Parts.All, p =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(p.Title.De), p.Id);
+            Assert.False(string.IsNullOrWhiteSpace(p.Title.En), p.Id);
+        });
+        Assert.Equal("Slide 5 · Where does the human sit?", Parts.Get("slide5").Title.In("en"));
+    }
+
     // ---- Talk clock ----
 
     [Fact]
     public void Talk_clock_shows_elapsed_time_and_the_planned_end_of_the_part()
     {
-        Assert.Equal("03:12 · Plan: bis 06:30", TalkClock.Format(TimeSpan.FromSeconds(192), Parts.Get("review")));
+        Assert.Equal("03:12 · Plan: bis 06:30", TalkClock.Format(TimeSpan.FromSeconds(192), Parts.Get("review"), "de"));
+        Assert.Equal("03:12 · plan: until 06:30", TalkClock.Format(TimeSpan.FromSeconds(192), Parts.Get("review"), "en"));
     }
 
     [Fact]
     public void Talk_clock_says_how_far_behind_plan_the_presenter_is()
     {
-        Assert.Equal("02:05 · Plan: bis 01:45 (+0:20)", TalkClock.Format(TimeSpan.FromSeconds(125), Parts.Get("slide2")));
+        Assert.Equal("02:05 · Plan: bis 01:45 (+0:20)", TalkClock.Format(TimeSpan.FromSeconds(125), Parts.Get("slide2"), "de"));
     }
 
     // ---- Script ----
 
     [Fact]
-    public void Every_beat_has_a_unique_id_a_known_part_a_caption_and_something_to_say()
+    public void Every_beat_has_a_unique_id_a_known_part_and_texts_in_both_languages()
     {
         Assert.Equal(Script.All.Count, Script.All.Select(b => b.Id).Distinct().Count());
         Assert.All(Script.All, b =>
         {
             Assert.NotNull(Parts.Get(b.Part));
-            Assert.False(string.IsNullOrWhiteSpace(b.Caption), b.Id);
-            Assert.False(string.IsNullOrWhiteSpace(b.Say), b.Id);
-            Assert.InRange(b.Say.Length, 10, 320); // one to three sentences
+            foreach (var lang in (string[])["de", "en"])
+            {
+                Assert.False(string.IsNullOrWhiteSpace(b.Caption.In(lang)), $"{b.Id} caption {lang}");
+                Assert.InRange(b.Say.In(lang).Length, 10, 330); // one to three sentences
+            }
+            Assert.NotEqual(b.Say.De, b.Say.En);
         });
+    }
+
+    [Fact]
+    public void Placeholders_match_in_both_languages()
+    {
+        Assert.All(Script.All, b => Assert.Equal(
+            Regex.Matches(b.Caption.De, @"\{\d\}").Select(m => m.Value).Order(),
+            Regex.Matches(b.Caption.En, @"\{\d\}").Select(m => m.Value).Order()));
     }
 
     [Fact]
@@ -75,7 +106,6 @@ public sealed class AutopilotScriptTests
         var indexes = Script.All.Select(b => order.IndexOf(b.Part)).ToList();
 
         Assert.Equal(indexes.Order(), indexes);
-        Assert.Equal("start", Script.All[0].Id);
         Assert.Equal(order, Script.All.Select(b => b.Part).Distinct());
     }
 
@@ -120,18 +150,66 @@ public sealed class AutopilotScriptTests
     }
 
     [Fact]
-    public void Last_beat_of_a_part_is_known_so_the_stop_can_name_the_next_part()
+    public void Last_beat_of_a_part_is_known_so_the_teleprompter_can_name_the_next_part()
     {
         Assert.True(Script.IsLastOfPart(Script.Get("spec.outro")));
         Assert.False(Script.IsLastOfPart(Script.Get("spec.intro")));
     }
 
-    [Fact]
-    public void Guide_contains_every_speaker_text_word_for_word()
+    [Theory]
+    [InlineData("de", "autopilot-guide.md")]
+    [InlineData("en", "autopilot-guide.en.md")]
+    public void Guide_contains_every_speaker_text_word_for_word(string lang, string file)
     {
-        var guide = File.ReadAllText(Path.Combine(Repo, "docs", "autopilot-guide.md"));
+        var guide = File.ReadAllText(Path.Combine(Repo, "docs", file));
 
-        Assert.All(Script.All, b => Assert.Contains(b.Say, guide));
+        Assert.All(Script.All, b => Assert.Contains(b.Say.In(lang), guide));
+    }
+
+    // ---- Options and language ----
+
+    [Fact]
+    public void Language_defaults_to_german_and_can_be_english()
+    {
+        Assert.Equal("de", AutopilotOptions.Parse([]).Language);
+        Assert.Equal("en", AutopilotOptions.Parse(["--language", "en"]).Language);
+        Assert.Throws<ArgumentException>(() => AutopilotOptions.Parse(["--language", "fr"]));
+    }
+
+    [Fact]
+    public void English_run_asks_for_revenue_q3_by_region()
+    {
+        var args = DraftRequest.Arguments(new DateOnly(2026, 12, 7), "en");
+
+        Assert.Equal("Create a report: revenue Q3 by region", DraftRequest.Prompt("en"));
+        Assert.Equal("Erstelle einen Bericht: Umsatz Q3 nach Region", DraftRequest.Prompt("de"));
+        Assert.Equal("Revenue Q3 2026 by region", args["name"]);
+        Assert.Equal(new DraftFilters("2026-07-01", "2026-09-30", "Completed"), args["filters"]);
+    }
+
+    // ---- The app's words (US 11.4) ----
+
+    [Theory]
+    [InlineData("de")]
+    [InlineData("en")]
+    public void Autopilot_clicks_and_waits_for_the_same_words_the_app_shows(string lang)
+    {
+        var app = UiText.For(lang);
+        var autopilot = AppTexts.For(lang);
+
+        Assert.Equal(app.Publish, autopilot.Publish);
+        Assert.Equal(app.ConfirmPublish, autopilot.ConfirmPublish);
+        Assert.Equal($"{app.PublishedBy}: {Labels.PublishedBy(PublishedReport(), lang)}", autopilot.PublishedByHuman);
+        Assert.Equal(app.BackToReports, autopilot.BackToReports);
+        Assert.Equal(app.T("Berichte", "Reports"), autopilot.ReportsHeading);
+    }
+
+    private static Core.Domain.ReportDefinition PublishedReport()
+    {
+        var now = new DateTime(2026, 12, 7, 10, 0, 0, DateTimeKind.Utc);
+        var report = Core.Domain.ReportDefinition.Create("r", "", new Core.Domain.ReportFilters(), Core.Domain.Grouping.Region, Core.Domain.Creator.Ai, now);
+        report.Publish(now);
+        return report;
     }
 
     // ---- Presenter control ----
@@ -186,9 +264,9 @@ public sealed class AutopilotScriptTests
 
         Assert.Equal(PresenterAction.Advance, control.Handle("next"));
         control.LeaveStop();
-        control.EnterStop(canGoBack: true);   // a short beat: the next stop comes right away
+        control.EnterStop(canGoBack: true);
         time.Advance(0.3);
-        Assert.Equal(PresenterAction.None, control.Handle("next"));   // second press of the double press
+        Assert.Equal(PresenterAction.None, control.Handle("next"));
         Assert.Equal(PresenterAction.None, control.Handle("back"));
         time.Advance(1);
         Assert.Equal(PresenterAction.Advance, control.Handle("next"));
@@ -209,11 +287,22 @@ public sealed class AutopilotScriptTests
     [Fact]
     public void Tool_list_only_claims_there_is_no_publish_tool_when_that_is_true()
     {
-        var honest = ToolList.Describe([("list_report_definitions", true), ("create_report_draft", false)]);
-        var dishonest = ToolList.Describe([("list_report_definitions", true), ("publish_report", false)]);
+        var honest = ToolList.Describe([("list_report_definitions", true), ("create_report_draft", false)], "de");
+        var dishonest = ToolList.Describe([("list_report_definitions", true), ("publish_report", false)], "de");
 
         Assert.Contains("Kein Werkzeug zum Veröffentlichen, Ändern oder Löschen.", honest);
         Assert.DoesNotContain("Kein Werkzeug", dishonest);
         Assert.Contains("publish_report", dishonest);
+    }
+
+    [Fact]
+    public void Tool_list_speaks_english_in_the_english_run()
+    {
+        var text = ToolList.Describe([("list_report_definitions", true), ("create_report_draft", false)], "en");
+
+        Assert.Contains("tools/list → 2 tools:", text);
+        Assert.Contains("(read only)", text);
+        Assert.Contains("(creates drafts)", text);
+        Assert.Contains("No tool to publish, change or delete.", text);
     }
 }

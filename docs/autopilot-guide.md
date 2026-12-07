@@ -1,9 +1,9 @@
 # Autopilot-Leitfaden: der ganze Talk in einem Fenster
 
-Folien und Demo laufen in **einem** Edge-Fenster: Startbildschirm → Folien 1–4 → Demo (5 Teile) → Folien 5–7.
+Folien und Demo laufen in **einem** Edge-Fenster: der Comic als Titel → Folien 2–4 → Demo (5 Teile) → Folien 5–7.
 **Du bestimmst jeden Schritt:** Nach jedem Punkt, jeder Hervorhebung und jedem Satz wartet der Autopilot auf deinen
 Klick. Zeit für Fragen ist also immer. Einmal klickst du in der App selbst: „Ja, veröffentlichen“ in Demo 5.
-Claude Desktop und PowerPoint werden nicht gebraucht.
+Claude Desktop und PowerPoint werden nicht gebraucht. Englische Fassung: [`autopilot-guide.en.md`](autopilot-guide.en.md).
 
 > Die Texte unter **Sagen** kommen aus `tools/MiniReports.Autopilot/Script.cs`, die Folien aus `slides.js`.
 > Dieselben Texte zeigt der Teleprompter im Terminal. Ein Test prüft, dass dieser Leitfaden zum Code passt.
@@ -29,13 +29,12 @@ Web-App und Claude Desktop müssen dabei geschlossen sein.
 ## Start
 
 ```powershell
-pwsh scripts/demo-autopilot.ps1               # Animationen in Normaltempo
+pwsh scripts/demo-autopilot.ps1               # deutsch
+pwsh scripts/demo-autopilot.ps1 -Language en  # englisch, auch die App
 pwsh scripts/demo-autopilot.ps1 -Speed 0.8    # Animationen ruhiger (das Tempo der Schritte bestimmst du)
 ```
 
-Edge zeigt zuerst den **Startbildschirm** „Controlling the (AI) Chaos“.
-
-**Sagen (Startbildschirm):** Hallo zusammen, schön, dass ihr da seid! Mit dem ersten Klick geht es los.
+Edge zeigt sofort den **Comic mit Titel und Untertitel**. Der Talk-Timer läuft ab hier.
 
 ## Bedienung
 
@@ -46,8 +45,8 @@ Edge zeigt zuerst den **Startbildschirm** „Controlling the (AI) Chaos“.
 | Leertaste | Pause / weiter (hält Animationen an) |
 | Esc | Autopilot beenden |
 
-- Ein **grüner pulsierender Punkt** unten rechts heißt: Der Autopilot wartet auf dich.
-- Zwischen zwei Teilen steht oben rechts **„Weiter ▶ …“** mit dem Namen des nächsten Teils.
+- Ein **grüner pulsierender Punkt** unten rechts heißt: Der Autopilot wartet auf dich. Mehr sieht das Publikum nicht.
+- Wohin der nächste Klick führt, zeigt nur dein Teleprompter.
 - Doppelt gedrückt? Kein Problem: Eine Sekunde nach jedem Schritt werden weitere Eingaben ignoriert.
 - Während eine Animation läuft, werden Klicks ignoriert.
 
@@ -60,30 +59,21 @@ Das Terminal zeigt bei jedem Schritt:
 - groß **SAGEN:** – den Text für jetzt,
 - was die Folie bzw. das Publikum gerade zeigt,
 - grau **Danach:** – den nächsten Text als Vorschau,
-- gelb **▶ WEITER** zwischen zwei Teilen.
+- gelb **▶ WEITER** mit dem Namen des nächsten Teils, wenn ein Teil zu Ende ist.
 
 ## Sprechtext Schritt für Schritt
 
 ### Folie 1 · Titelbild (Plan: bis 00:45)
 
-- *Folie zeigt:* Titelbild: Agents im Chaos, ein Mensch mittendrin  
-  **Sagen:** Kommt euch das bekannt vor? Überall Agents, die gleichzeitig etwas wollen: Einer will mehr Features, einer trinkt Kaffee und findet Chaos völlig okay.
+- *Folie zeigt:* Titelbild: der Comic mit Titel und Untertitel  
+  **Sagen:** Kommt euch das bekannt vor? Überall Agents, die gleichzeitig etwas wollen – einer fragt sogar „Delete all?“, zum Glück mit „No“. Mittendrin ein Mensch, die Hand auf „Stay calm“. Die Frage ist nicht, ob wir Agents nutzen, sondern wo der Mensch die Hand auf dem Knopf hat.
 
-- *Folie zeigt:* Zoom auf „Delete all?“ – angekreuzt: No  
-  **Sagen:** Einer fragt „Delete all?“ – zum Glück ist „No“ angekreuzt. Merkt euch das: In der Demo-App gibt es gar kein Löschen.
-
-- *Folie zeigt:* Zoom auf den Knopf „Stay calm“  
-  **Sagen:** Und mittendrin ein Mensch, die Hand auf dem Knopf „Stay calm“. In Prag hat sich fast jeder KI-Talk um genau diese Frage gedreht: Wie behalten wir die Kontrolle, wenn KI schneller produziert, als wir lesen können?
-
-- *Folie zeigt:* Untertitel: Wo der Mensch in der KI-getriebenen Entwicklung hingehört  
-  **Sagen:** Die Frage ist nicht, ob wir Agents nutzen. Die Frage ist, wo der Mensch die Hand auf dem Knopf hat.
-
-⏸ Danach: **„Weiter ▶ Folie 2 · Das Chaos in Zahlen“**
+⏸ Danach (nur auf dem Teleprompter): **Folie 2 · Das Chaos in Zahlen**
 
 ### Folie 2 · Das Chaos in Zahlen (Plan: bis 01:45)
 
 - *Folie zeigt:* 60× zählt hoch: von 20 Mio. auf 1,2 Mrd. Commits pro Woche  
-  **Sagen:** Wie groß das Chaos ist, hat Simona Toader in Prag mit einer Zahl gezeigt: Die Commits pro Woche auf GitHub sind von 20 Millionen auf 1,2 Milliarden gestiegen. Sechzigmal so viel – und niemand von uns liest sechzigmal so schnell.
+  **Sagen:** Ich war im November auf der Update Conference in Prag. Simona Toader hat dort gezeigt: Die Commits pro Woche auf GitHub sind von 20 Millionen auf 1,2 Milliarden gestiegen. Sechzigmal so viel – und niemand von uns liest sechzigmal so schnell.
 
 - *Folie zeigt:* Jevons-Paradoxon  
   **Sagen:** David Golverdingen hat dazu ein altes Prinzip mitgebracht, das Jevons-Paradoxon: Wird etwas effizienter, verbrauchen wir mehr davon, nicht weniger. Als Dampfmaschinen sparsamer wurden, stieg der Kohleverbrauch.
@@ -94,7 +84,7 @@ Das Terminal zeigt bei jedem Schritt:
 - *Folie zeigt:* Der Engpass ist nicht mehr das Schreiben. Sondern das Entscheiden.  
   **Sagen:** Der Engpass ist nicht mehr das Schreiben. Sondern das Entscheiden.
 
-⏸ Danach: **„Weiter ▶ Folie 3 · Wie die Branche Kontrolle sucht“**
+⏸ Danach (nur auf dem Teleprompter): **Folie 3 · Wie die Branche Kontrolle sucht**
 
 ### Folie 3 · Wie die Branche Kontrolle sucht (Plan: bis 03:15)
 
@@ -125,7 +115,7 @@ Das Terminal zeigt bei jedem Schritt:
 - *Folie zeigt:* Klammer: hart – im System verankert. Prompts sind Bitten. Architektur ist Durchsetzung.  
   **Sagen:** Prompts sind Bitten. Architektur ist Durchsetzung. Man braucht beides, in Schichten.
 
-⏸ Danach: **„Weiter ▶ Folie 4 · Vier Talks, eine App“**
+⏸ Danach (nur auf dem Teleprompter): **Folie 4 · Vier Talks, eine App**
 
 ### Folie 4 · Vier Talks, eine App (Plan: bis 06:30)
 
@@ -147,7 +137,7 @@ Das Terminal zeigt bei jedem Schritt:
 - *Folie zeigt:* Band: Flight Recorder – jeder Tool-Aufruf wird mitgeschrieben  
   **Sagen:** Und darunter läuft die ganze Zeit ein Flight Recorder mit: Jeder Tool-Aufruf wird per Hook mitgeschrieben. Ich zeige es euch.
 
-⏸ Danach: **„Weiter ▶ Demo 1 · Spec“**
+⏸ Danach (nur auf dem Teleprompter): **Demo 1 · Spec**
 
 ### Demo 1 · Spec (Plan: bis 06:30)
 
@@ -175,7 +165,7 @@ Das Terminal zeigt bei jedem Schritt:
   *Untertitel:* „Sieht gut aus“ kann niemand testen. Also: erst ein Review.  
   **Sagen:** Wenn eine KI mit so einer Spec loslegt, rät sie. Deshalb kommt bei uns vor jedem Code ein Review.
 
-⏸ Danach: **„Weiter ▶ Demo 2 · Review“**
+⏸ Danach (nur auf dem Teleprompter): **Demo 2 · Review**
 
 ### Demo 2 · Review (Plan: bis 06:30)
 
@@ -199,7 +189,7 @@ Das Terminal zeigt bei jedem Schritt:
   *Untertitel:* ⛔ Die KI plant erst, wenn ein Mensch „approved“ schreibt.  
   **Sagen:** Und jetzt das Wichtigste: Die KI plant erst, wenn ich wörtlich „approved“ schreibe. „Sieht gut aus“ oder „passt“ zählt nicht.
 
-⏸ Danach: **„Weiter ▶ Demo 3 · Agent Loop“**
+⏸ Danach (nur auf dem Teleprompter): **Demo 3 · Agent Loop**
 
 ### Demo 3 · Agent Loop (Plan: bis 06:30)
 
@@ -227,7 +217,7 @@ Das Terminal zeigt bei jedem Schritt:
   *Untertitel:* Vertrauen durch Beobachtbarkeit, nicht durch Hoffnung.  
   **Sagen:** Ich muss dem Agenten nicht blind vertrauen. Ich kann nachsehen, was er getan hat.
 
-⏸ Danach: **„Weiter ▶ Demo 4 · KI-Entwurf“**
+⏸ Danach (nur auf dem Teleprompter): **Demo 4 · KI-Entwurf**
 
 ### Demo 4 · KI-Entwurf (Plan: bis 06:30)
 
@@ -239,7 +229,7 @@ Das Terminal zeigt bei jedem Schritt:
   *Untertitel:* Der Autopilot spielt Claude: echter MCP-Server, echter Tool-Aufruf.  
   **Sagen:** Rechts spielt der Autopilot den Chat mit Claude. Der Prompt ist ganz normal: „Erstelle einen Bericht: Umsatz Q3 nach Region“.
 
-- *Bild:* Der Tool-Aufruf mit seinen Argumenten erscheint. Stopp „Weiter ▶ Tool-Aufruf senden“ – erst erklären, dann Klick.  
+- *Bild:* Der Tool-Aufruf mit seinen Argumenten erscheint. Hier wird noch nichts gesendet – erst erklären, dann klicken.  
   *Untertitel:* Tool-Aufruf create_report_draft: Q3, abgeschlossene Bestellungen, nach Region.  
   **Sagen:** Daraus wird ein Tool-Aufruf mit klaren Argumenten: Juli bis September, nur abgeschlossene Bestellungen, nach Region. Die KI hat genau vier Tools – drei lesen, eins legt Entwürfe an.
 
@@ -251,7 +241,7 @@ Das Terminal zeigt bei jedem Schritt:
   *Untertitel:* 🤖 KI-Entwurf – erscheint ohne Neuladen. Veröffentlichen kann die KI nicht.  
   **Sagen:** Da ist er, markiert als KI-Entwurf. Veröffentlichen kann die KI nicht – dafür gibt es kein Tool.
 
-⏸ Danach: **„Weiter ▶ Demo 5 · Mensch entscheidet“**
+⏸ Danach (nur auf dem Teleprompter): **Demo 5 · Mensch entscheidet**
 
 ### Demo 5 · Mensch entscheidet (Plan: bis 06:30)
 
@@ -283,7 +273,7 @@ Das Terminal zeigt bei jedem Schritt:
   *Untertitel:* Die echte Werkzeugliste des MCP-Servers: kein Werkzeug zum Veröffentlichen.  
   **Sagen:** Und wenn ich Claude bitte, selbst zu veröffentlichen? Hier ist die echte Werkzeugliste des Servers: vier Werkzeuge, keins zum Veröffentlichen. Die KI hat 90 Prozent der Arbeit gemacht – die 10 Prozent mit Verantwortung bleiben beim Menschen.
 
-⏸ Danach: **„Weiter ▶ Folie 5 · Wo sitzt der Mensch?“**
+⏸ Danach (nur auf dem Teleprompter): **Folie 5 · Wo sitzt der Mensch?**
 
 ### Folie 5 · Wo sitzt der Mensch? (Plan: bis 07:45)
 
@@ -302,7 +292,7 @@ Das Terminal zeigt bei jedem Schritt:
 - *Folie zeigt:* Nicht überall. Nicht nirgends. An den Toren.  
   **Sagen:** Nicht überall, nicht nirgends: an den Toren. Bei der Absicht, beim Merge und beim Veröffentlichen – dort, wo Verantwortung entsteht.
 
-⏸ Danach: **„Weiter ▶ Folie 6 · Was KI mit unserem Kopf macht“**
+⏸ Danach (nur auf dem Teleprompter): **Folie 6 · Was KI mit unserem Kopf macht**
 
 ### Folie 6 · Was KI mit unserem Kopf macht (Plan: bis 09:00)
 
@@ -330,7 +320,7 @@ Das Terminal zeigt bei jedem Schritt:
 - *Folie zeigt:* Kontrolle heißt auch, die eigene Aufmerksamkeit zu steuern.  
   **Sagen:** Kontrolle heißt auch, die eigene Aufmerksamkeit zu steuern.
 
-⏸ Danach: **„Weiter ▶ Folie 7 · Abschluss“**
+⏸ Danach (nur auf dem Teleprompter): **Folie 7 · Abschluss**
 
 ### Folie 7 · Abschluss (Plan: bis 10:00)
 
@@ -352,7 +342,7 @@ Die letzte Folie bleibt für Fragen stehen. **Esc** beendet den Autopiloten.
 
 | Problem | Was passiert / was du tust |
 |---|---|
-| Ein Demo-Schritt klappt nicht | Gelbe Zeile „… übersprungen: …“, dann „Weiter ▶“ zum nächsten Teil. Weiterreden. |
+| Ein Demo-Schritt klappt nicht | Gelbe Zeile „… übersprungen: …“, dann der nächste Teil. Weiterreden. |
 | Demo 4 schlägt fehl (MCP) | Demo 5 wird auch übersprungen. Geschichte erzählen, Screenshots `demo\screenshots\05`/`06` zeigen. |
 | Du verlierst den Faden | Teleprompter lesen; nichts läuft ohne deinen Klick weiter. |
 | Eine Frage zu einer früheren Folie | ← (nur innerhalb der Folienblöcke 1–4 bzw. 5–7). |

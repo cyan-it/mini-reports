@@ -1,12 +1,12 @@
 @* Status and creator badges. Text, not just color, carries the meaning. *@
 @if (Labels.IsAiDraft(Report))
 {
-    <span class="badge badge-ai-draft">🤖 KI-Entwurf</span>
+    <span class="badge badge-ai-draft">🤖 @Ui.T("KI-Entwurf", "AI draft")</span>
 }
 else
 {
     <span class="badge @(Report.Status == ReportStatus.Draft ? "text-bg-warning" : "text-bg-success")">@Labels.Status(Report.Status)</span>
-    <span class="badge @(Report.CreatedBy == Creator.Ai ? "text-bg-info" : "text-bg-secondary")" title="Erstellt von">
+    <span class="badge @(Report.CreatedBy == Creator.Ai ? "text-bg-info" : "text-bg-secondary")" title="@Ui.T("Erstellt von", "Created by")">
         @(Report.CreatedBy == Creator.Ai ? "🤖" : "👤") @Labels.Creator(Report.CreatedBy)
     </span>
 }

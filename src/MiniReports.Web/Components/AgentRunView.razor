@@ -4,20 +4,20 @@
 @implements IDisposable
 
 <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
-    <div class="btn-group source-switch" role="group" aria-label="Quelle">
+    <div class="btn-group source-switch" role="group" aria-label="@Ui.T("Quelle", "Source")">
         <button class="btn @(_live ? "btn-outline-primary" : "btn-primary")" @onclick="() => SwitchSource(live: false)">
-            Aufgezeichneter Lauf
+            @Ui.T("Aufgezeichneter Lauf", "Recorded run")
         </button>
         <button class="btn @(_live ? "btn-primary" : "btn-outline-primary")" @onclick="() => SwitchSource(live: true)">
             Live
         </button>
     </div>
     <span class="text-body-secondary">
-        @(_live ? "aktualisiert alle 2 s" : "aufgezeichnet") · <code>@RelativeFile</code>
+        @(_live ? Ui.T("aktualisiert alle 2 s", "refreshes every 2 s") : Ui.T("aufgezeichnet", "recorded")) · <code>@RelativeFile</code>
     </span>
     @if (Compact)
     {
-        <a class="ms-auto" href="flight-recorder">Vollansicht öffnen →</a>
+        <a class="ms-auto" href="flight-recorder">@Ui.T("Vollansicht öffnen →", "Open full view →")</a>
     }
 </div>
 
@@ -39,18 +39,18 @@ else
 {
     var s = _snapshot.Summary;
     <div class="run-tiles mb-4">
-        <div class="run-tile"><div class="value">@s.ToolCalls</div><div class="label">Tool-Aufrufe</div></div>
-        <div class="run-tile cat-read"><div class="value">@s.Reads</div><div class="label">Lesen</div></div>
-        <div class="run-tile cat-edit"><div class="value">@s.Edits</div><div class="label">Bearbeiten</div></div>
+        <div class="run-tile"><div class="value">@s.ToolCalls</div><div class="label">@Ui.T("Tool-Aufrufe", "Tool calls")</div></div>
+        <div class="run-tile cat-read"><div class="value">@s.Reads</div><div class="label">@Ui.T("Lesen", "Reads")</div></div>
+        <div class="run-tile cat-edit"><div class="value">@s.Edits</div><div class="label">@Ui.T("Bearbeiten", "Edits")</div></div>
         <div class="run-tile cat-shell">
             <div class="value">@s.ShellCalls</div>
-            <div class="label">Shell / Tests <span class="d-block small">davon @s.TestRuns Testläufe</span></div>
+            <div class="label">Shell / Tests <span class="d-block small">@Ui.T("davon", "of which") @s.TestRuns @Ui.T("Testläufe", "test runs")</span></div>
         </div>
-        <div class="run-tile"><div class="value">@FormatDuration(s.Duration)</div><div class="label">Dauer</div></div>
-        <div class="run-tile cat-green"><div class="value">@s.RedToGreen</div><div class="label">Rot → Grün</div></div>
+        <div class="run-tile"><div class="value">@FormatDuration(s.Duration)</div><div class="label">@Ui.T("Dauer", "Duration")</div></div>
+        <div class="run-tile cat-green"><div class="value">@s.RedToGreen</div><div class="label">@Ui.T("Rot → Grün", "Red → green")</div></div>
     </div>
 
-    <h2 class="h4">Zeitachse <span class="text-body-secondary fs-6">(neueste zuerst)</span></h2>
+    <h2 class="h4">@Ui.T("Zeitachse", "Timeline") <span class="text-body-secondary fs-6">@Ui.T("(neueste zuerst)", "(newest first)")</span></h2>
     <ol class="run-timeline list-unstyled">
         @foreach (var e in TimelineEvents())
         {
@@ -65,7 +65,7 @@ else
     </ol>
     @if (_snapshot.SkippedLines > 0)
     {
-        <p class="small text-body-secondary">@_snapshot.SkippedLines unlesbare Zeilen übersprungen.</p>
+        <p class="small text-body-secondary">@_snapshot.SkippedLines @Ui.T("unlesbare Zeilen übersprungen.", "unreadable lines skipped.")</p>
     }
 }
 
@@ -154,14 +154,14 @@ else
 
     private static string CategoryLabel(string category) => category switch
     {
-        "pass" => "✅ Tests grün",
-        "fail" => "❌ Tests rot",
+        "pass" => Ui.T("✅ Tests grün", "✅ Tests green"),
+        "fail" => Ui.T("❌ Tests rot", "❌ Tests red"),
         "prompt" => "💬 Prompt",
-        "stop" => "⏹ Fertig",
-        "read" => "Lesen",
-        "edit" => "Bearbeiten",
+        "stop" => Ui.T("⏹ Fertig", "⏹ Done"),
+        "read" => Ui.T("Lesen", "Read"),
+        "edit" => Ui.T("Bearbeiten", "Edit"),
         "shell" => "Shell",
-        _ => "Sonstiges",
+        _ => Ui.T("Sonstiges", "Other"),
     };
 
     private static string ToolLabel(AgentEvent e) => e.ToolName is { } tool && e.HookEventName == "PreToolUse" ? tool : "";

@@ -58,4 +58,44 @@ public sealed class LabelsTests
         Assert.Equal("Mensch", Labels.PublishedBy(Report(Creator.Ai, published: true)));
         Assert.Null(Labels.PublishedBy(Report(Creator.Ai)));
     }
+
+    // ---- English UI (spec 004, US 11.4) ----
+
+    [Fact]
+    public void Labels_have_english_counterparts()
+    {
+        Assert.Equal("Draft", Labels.Status(ReportStatus.Draft, "en"));
+        Assert.Equal("Published", Labels.Status(ReportStatus.Published, "en"));
+        Assert.Equal("Human", Labels.Creator(Creator.Human, "en"));
+        Assert.Equal("AI", Labels.Creator(Creator.Ai, "en"));
+        Assert.Equal("Category", Labels.Grouping(Grouping.Category, "en"));
+        Assert.Equal("Month", Labels.Grouping(Grouping.Month, "en"));
+        Assert.Equal("Customer", Labels.Grouping(Grouping.Customer, "en"));
+        Assert.Equal("Completed", Labels.OrderStatus(OrderStatus.Completed, "en"));
+        Assert.Equal("human", Labels.PublishedBy(Report(Creator.Ai, published: true), "en"));
+    }
+
+    [Theory]
+    [InlineData(null, "de")]
+    [InlineData("", "de")]
+    [InlineData("de", "de")]
+    [InlineData("en", "en")]
+    [InlineData("EN", "en")]
+    [InlineData("fr", "de")]
+    public void Ui_language_comes_from_the_setting_and_defaults_to_german(string? setting, string expected)
+    {
+        Assert.Equal(expected, UiText.Normalize(setting));
+    }
+
+    [Fact]
+    public void Ui_texts_exist_in_both_languages()
+    {
+        Assert.Equal("Veröffentlichen", UiText.For("de").Publish);
+        Assert.Equal("Publish", UiText.For("en").Publish);
+        Assert.Equal("Yes, publish", UiText.For("en").ConfirmPublish);
+        Assert.Equal("published by", UiText.For("en").PublishedBy);
+        Assert.Equal("← All reports", UiText.For("en").BackToReports);
+        Assert.Equal("Reports", UiText.For("en").T("Berichte", "Reports"));
+        Assert.Equal("Berichte", UiText.For("de").T("Berichte", "Reports"));
+    }
 }

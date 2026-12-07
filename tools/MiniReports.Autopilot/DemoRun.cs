@@ -6,25 +6,23 @@ using ModelContextProtocol.Protocol;
 namespace MiniReports.Autopilot;
 
 /// <summary>
-/// The talk "Controlling the (AI) Chaos" as one run (spec 004, US 6): start screen, slides 1–4, the five demo parts,
-/// slides 5–7. Captions and speaker texts come from <see cref="Script"/>; every beat ends at the presenter's click.
-/// The demo only drives the browser or the real MCP server.
+/// The talk "Controlling the (AI) Chaos" as one run (spec 004, US 6 and US 9): the comic title, slides 2–4, the five
+/// demo parts, slides 5–7. Captions and speaker texts come from <see cref="Script"/> in the talk language; every beat
+/// ends at the presenter's click. The demo only drives the browser or the real MCP server.
 /// </summary>
 public sealed class DemoRun(Director d, Task<McpClient> mcp)
 {
     private static readonly JsonSerializerOptions IndentedJson = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
     private IPage Page => d.Page;
+    private string Lang => d.Language;
     private int? _draftId;
 
     public async Task PlayAsync()
     {
+        // The app sits behind the slides, so the demo starts without a visible page load.
         await d.GoToAsync("talk?tab=1");
-        await d.Js("ap.startScreen('Controlling the (AI) Chaos', 'Wo der Mensch in der KI-getriebenen Entwicklung hingehört')");
-        d.Teleprompter.Show(Script.Get("start"), Script.Get("start").Caption, "00:00");
-        await d.StopAsync(Parts.Get("slide1").Title, canGoBack: false);
         d.StartTalkClock();
-        await d.Js("ap.startScreen(null)");
 
         await SlidesAsync(["slide1", "slide2", "slide3", "slide4"], final: false);
         await d.Js("apSlides.hide()");
@@ -35,7 +33,6 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
         await d.PlayAsync(Parts.Get("draft"), AiDraftAsync);
         await d.PlayAsync(Parts.Get("human"), HumanDecidesAsync);
 
-        await d.ShowProgressAsync();
         await SlidesAsync(["slide5", "slide6", "slide7"], final: true);
     }
 
@@ -60,14 +57,16 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
             {
                 // A broken slide effect must never end the talk: say the text anyway and go on.
                 var log = Teleprompter.LogDetails($"{beat.Id}: {e}");
-                d.Teleprompter.Status($"Folie konnte nicht gezeichnet werden ({beat.Id}), Details: {log}");
+                d.Teleprompter.Status($"Slide not drawn ({beat.Id}), details: {log}");
             }
             await d.SayAsync(beat.Id);
 
             var last = i == beats.Count - 1;
             if (last && final)
             {
-                d.Teleprompter.Status("Ende. Fragen beantworten; Esc im Browserfenster beendet den Autopiloten.");
+                d.Teleprompter.Status(Lang == "en"
+                    ? "End. Answer questions; Esc in the browser window ends the autopilot."
+                    : "Ende. Fragen beantworten; Esc im Browserfenster beendet den Autopiloten.");
                 while (await d.StopAsync(null, canGoBack: true) != PresenterAction.Back)
                 {
                     if (d.ExitRequested || Page.IsClosed || d.Headless)
@@ -78,7 +77,7 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
                 continue;
             }
 
-            var label = Script.IsLastOfPart(beat) ? Director.NextPartLabel(Parts.Get(beat.Part)) : null;
+            var label = Script.IsLastOfPart(beat) ? d.NextPartLabel(Parts.Get(beat.Part)) : null;
             if (await d.StopAsync(label, canGoBack: i > 0) == PresenterAction.Back)
             {
                 i--;
@@ -95,10 +94,10 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
     // ---- Demo 1 · Spec ----
     private async Task SpecAsync()
     {
-        await d.GoToAsync("talk?tab=1");
-        await d.TitleCardAsync(Parts.Get("spec"), "So fangen viele Features an");
+        await d.TitleCardAsync(Parts.Get("spec"), new("So fangen viele Features an", "This is how many features start"));
         await d.BeatAsync("spec.intro");
 
+        // The spec of feature 002 is English in both runs, so the phrases are too.
         var spec = Page.Locator("article.markdown");
         foreach (var (phrase, beat) in ((string, string)[])[
             ("see the differences", "spec.differences"), ("look nice", "spec.nice"),
@@ -115,7 +114,7 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
     {
         await d.ClickAsync(Page.Locator("[data-talk-tab=\"2\"]"));
         await Page.WaitForSelectorAsync(".review-counts .severity-blocker");
-        await d.TitleCardAsync(Parts.Get("review"), "Ein Skill prüft die Spec gegen eine feste Checkliste");
+        await d.TitleCardAsync(Parts.Get("review"), new("Ein Skill prüft die Spec gegen eine feste Checkliste", "A skill checks the spec against a fixed checklist"));
         await d.SayAsync("review.intro");
         foreach (var severity in (string[])["blocker", "major", "minor"])
         {
@@ -142,7 +141,7 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
     {
         await d.ClickAsync(Page.Locator("[data-talk-tab=\"3\"]"));
         await Page.WaitForSelectorAsync(".run-tiles");
-        await d.TitleCardAsync(Parts.Get("loop"), "Der Agent arbeitet – und alles wird aufgezeichnet");
+        await d.TitleCardAsync(Parts.Get("loop"), new("Der Agent arbeitet – und alles wird aufgezeichnet", "The agent works – and everything is recorded"));
         await d.SayAsync("loop.intro");
         await Page.Locator(".run-tile .value").First.EvaluateAsync(
             "(_, els) => ap.countUp(els, 2500)", await Page.Locator(".run-tile .value").ElementHandlesAsync());
@@ -169,34 +168,37 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
         await d.BeatAsync("loop.outro");
     }
 
-    // ---- Demo 4 · KI-Entwurf ----
+    // ---- Demo 4 · AI draft ----
     private async Task AiDraftAsync()
     {
         await d.GoToAsync("reports");
-        await d.TitleCardAsync(Parts.Get("draft"), "Die KI legt einen Bericht an – über MCP");
+        await Page.GetByRole(AriaRole.Heading, new() { Name = d.App.ReportsHeading }).WaitForAsync();
+        await d.TitleCardAsync(Parts.Get("draft"), new("Die KI legt einen Bericht an – über MCP", "The AI creates a report – via MCP"));
         await d.BeatAsync("draft.list");
 
         await d.Js("ap.chat.open()");
         await d.SayAsync("draft.prompt");
         await d.WaitAsync(0.8);
-        await Page.EvaluateAsync("text => ap.chat.type(text)", DraftRequest.Prompt);
+        await Page.EvaluateAsync("text => ap.chat.type(text)", DraftRequest.Prompt(Lang));
         await d.StopAsync(null, canGoBack: false);
 
-        var args = DraftRequest.Arguments(DateOnly.FromDateTime(DateTime.Today));
+        var args = DraftRequest.Arguments(DateOnly.FromDateTime(DateTime.Today), Lang);
         await Page.EvaluateAsync("([name, args]) => ap.chat.tool(name, args)",
             new object[] { "create_report_draft", JsonSerializer.Serialize(args, IndentedJson) });
         await d.SayAsync("draft.tool");
-        await d.StopAsync("Tool-Aufruf senden", canGoBack: false);
+        await d.StopAsync(Lang == "en" ? "send the tool call" : "Tool-Aufruf senden", canGoBack: false);
 
         var client = await mcp.WaitAsync(TimeSpan.FromSeconds(30));
         var result = await client.CallToolAsync("create_report_draft", args);
         var text = string.Join(" ", result.Content.OfType<TextContentBlock>().Select(c => c.Text));
         if (result.IsError == true)
-            throw new InvalidOperationException($"MCP-Fehler: {text}");
+            throw new InvalidOperationException($"MCP: {text}");
         _draftId = JsonDocument.Parse(text).RootElement.GetProperty("id").GetInt32();
-        d.Teleprompter.Status($"KI-Entwurf #{_draftId} über MCP angelegt.");
+        d.Teleprompter.Status(Lang == "en" ? $"AI draft #{_draftId} created via MCP." : $"KI-Entwurf #{_draftId} über MCP angelegt.");
 
-        await Page.EvaluateAsync("text => ap.chat.result(text)", $"✓ Entwurf #{_draftId} angelegt · Status Draft · erstellt von ai");
+        await Page.EvaluateAsync("text => ap.chat.result(text)", Lang == "en"
+            ? $"✓ Draft #{_draftId} created · status Draft · created by ai"
+            : $"✓ Entwurf #{_draftId} angelegt · Status Draft · erstellt von ai");
         await d.SayAsync("draft.result");
         var row = Page.Locator(Selectors.ReportRow(_draftId.Value));
         await row.WaitForAsync();
@@ -208,13 +210,13 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
         await d.SpotlightAsync(null);
     }
 
-    // ---- Demo 5 · Mensch entscheidet ----
+    // ---- Demo 5 · A human decides ----
     private async Task HumanDecidesAsync()
     {
         if (_draftId is not { } id)
-            throw new InvalidOperationException("kein KI-Entwurf aus Demo 4");
+            throw new InvalidOperationException(Lang == "en" ? "no AI draft from demo 4" : "kein KI-Entwurf aus Demo 4");
 
-        await d.TitleCardAsync(Parts.Get("human"), "Die KI entwirft. Ein Mensch prüft und entscheidet.");
+        await d.TitleCardAsync(Parts.Get("human"), new("Die KI entwirft. Ein Mensch prüft und entscheidet.", "The AI drafts. A human checks and decides."));
         await d.ClickAsync(Page.Locator($"a[href=\"reports/{id}\"]"));
         await Page.WaitForSelectorAsync(".bar-chart");
 
@@ -226,21 +228,23 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
         await d.BeatAsync("human.totals");
         await d.SpotlightAsync(null);
 
-        await d.ClickAsync(Page.GetByText("← Alle Berichte"));
+        await d.ClickAsync(Page.GetByText(d.App.BackToReports));
         var row = Page.Locator(Selectors.ReportRow(id));
         await row.WaitForAsync();
         await d.WaitAsync(1);
-        await d.ClickAsync(row.GetByRole(AriaRole.Button, new() { Name = "Veröffentlichen", Exact = true }));
+        await d.ClickAsync(row.GetByRole(AriaRole.Button, new() { Name = d.App.Publish, Exact = true }));
 
-        var confirm = row.GetByRole(AriaRole.Button, new() { Name = "Ja, veröffentlichen", Exact = true });
+        var confirm = row.GetByRole(AriaRole.Button, new() { Name = d.App.ConfirmPublish, Exact = true });
         await confirm.WaitForAsync();
         await d.PointAtAsync(confirm);
         await confirm.EvaluateAsync("el => ap.attention(el)");
         await d.SpotlightAsync(row);
         await d.SayAsync("human.click");
-        d.Teleprompter.Status("Warte auf deinen Klick auf „Ja, veröffentlichen“ (oder „Abbrechen“) …");
+        d.Teleprompter.Status(Lang == "en"
+            ? "Waiting for your click on “Yes, publish” (or “Cancel”) …"
+            : "Warte auf deinen Klick auf „Ja, veröffentlichen“ (oder „Abbrechen“) …");
 
-        var published = await WaitForHumanAsync(row);
+        var published = await WaitForHumanAsync(row, confirm);
 
         await d.Js("ap.attention(null)");
         await d.Js("ap.cursorTo(innerWidth / 2, innerHeight * 1.2)");
@@ -256,29 +260,29 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
         }
         await d.SpotlightAsync(null);
 
-        // US 8.3: no faked answer to "Veröffentliche den Bericht" – the server's real tool list instead.
+        // US 8.3: no faked answer to "publish it yourself" – the server's real tool list instead.
         var client = await mcp.WaitAsync(TimeSpan.FromSeconds(30));
         var tools = await client.ListToolsAsync();
         await d.Js("ap.chat.open()");
         await Page.EvaluateAsync("text => ap.chat.result(text)",
-            ToolList.Describe(tools.Select(t => (t.Name, t.ProtocolTool.Annotations?.ReadOnlyHint == true))));
+            ToolList.Describe(tools.Select(t => (t.Name, t.ProtocolTool.Annotations?.ReadOnlyHint == true)), Lang));
         await d.BeatAsync("human.tools");
         await d.Js("ap.chat.close()");
     }
 
     /// <summary>
-    /// No timeout: the autopilot never publishes. True when the row shows "veröffentlicht von: Mensch";
-    /// false when the confirmation has been gone for 1.5 s without publishing (Abbrechen).
+    /// No timeout: the autopilot never publishes. True when the row shows "published by: human";
+    /// false when the confirmation has been gone for 1.5 s without publishing (cancel).
     /// </summary>
-    private async Task<bool> WaitForHumanAsync(ILocator row)
+    private async Task<bool> WaitForHumanAsync(ILocator row, ILocator confirm)
     {
         var confirmGoneSince = (DateTime?)null;
         while (true)
         {
             await d.PollAsync();
-            if (await row.GetByText("veröffentlicht von: Mensch").CountAsync() > 0)
+            if (await row.GetByText(d.App.PublishedByHuman).CountAsync() > 0)
                 return true;
-            if (await row.GetByRole(AriaRole.Button, new() { Name = "Ja, veröffentlichen", Exact = true }).CountAsync() > 0)
+            if (await confirm.CountAsync() > 0)
                 confirmGoneSince = null;
             else if ((confirmGoneSince ??= DateTime.UtcNow) < DateTime.UtcNow.AddSeconds(-1.5))
                 return false;

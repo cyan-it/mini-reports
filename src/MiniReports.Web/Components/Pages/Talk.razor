@@ -12,7 +12,7 @@
                class="talk-tab @(number == ActiveTab ? "active" : "")"
                aria-current="@(number == ActiveTab ? "page" : null)">@number · @title</a>
         }
-        <span class="talk-hint">Tasten 1 · 2 · 3</span>
+        <span class="talk-hint">@Ui.T("Tasten", "Keys") 1 · 2 · 3</span>
         <a class="talk-hint" href="">← App</a>
     </nav>
 
@@ -36,7 +36,7 @@
                     var rendered = TalkDocuments.RenderReview(_review.Markdown);
                     @if (rendered.Counts is { } counts)
                     {
-                        <div class="review-counts" aria-label="Befunde">
+                        <div class="review-counts" aria-label="@Ui.T("Befunde", "Findings")">
                             <span class="severity-badge severity-blocker">@counts.Blockers Blocker</span>
                             <span class="severity-badge severity-major">@counts.Major Major</span>
                             <span class="severity-badge severity-minor">@counts.Minor Minor</span>
@@ -44,7 +44,7 @@
                     }
                     else
                     {
-                        <div class="review-counts text-body-secondary">Befunde: –</div>
+                        <div class="review-counts text-body-secondary">@Ui.T("Befunde", "Findings"): –</div>
                     }
                     <article class="markdown review">@((MarkupString)rendered.Html)</article>
                 }

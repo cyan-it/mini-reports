@@ -4,12 +4,12 @@
 @inject TimeProvider Time
 @implements IDisposable
 
-<PageTitle>Berichte – Mini-Reports</PageTitle>
+<PageTitle>@Ui.T("Berichte", "Reports") – Mini-Reports</PageTitle>
 
 <div class="projector">
     <div class="d-flex align-items-center gap-3 mb-3">
-        <h1 class="mb-0">Berichte</h1>
-        <span class="text-body-secondary fs-6">aktualisiert alle 2 s</span>
+        <h1 class="mb-0">@Ui.T("Berichte", "Reports")</h1>
+        <span class="text-body-secondary fs-6">@Ui.T("aktualisiert alle 2 s", "refreshes every 2 s")</span>
     </div>
 
     @if (_message is not null)
@@ -19,7 +19,7 @@
 
     @if (_reports is null)
     {
-        <p><em>Wird geladen…</em></p>
+        <p><em>@Ui.T("Wird geladen…", "Loading…")</em></p>
     }
     else
     {
@@ -28,8 +28,8 @@
                 <tr>
                     <th>Name</th>
                     <th>Status</th>
-                    <th>Gruppierung</th>
-                    <th>Erstellt (UTC)</th>
+                    <th>@Ui.T("Gruppierung", "Grouping")</th>
+                    <th>@Ui.T("Erstellt (UTC)", "Created (UTC)")</th>
                     <th></th>
                 </tr>
             </thead>
@@ -45,7 +45,7 @@
                             <ReportBadges Report="report" />
                             @if (Labels.PublishedBy(report) is { } publishedBy)
                             {
-                                <div class="small text-body-secondary">veröffentlicht von: @publishedBy</div>
+                                <div class="small text-body-secondary">@Ui.Text.PublishedBy: @publishedBy</div>
                             }
                         </td>
                         <td>@Labels.Grouping(report.Grouping)</td>
@@ -55,13 +55,13 @@
                             {
                                 @if (_confirmingId != report.Id)
                                 {
-                                    <button class="btn btn-primary" @onclick="() => _confirmingId = report.Id">Veröffentlichen</button>
+                                    <button class="btn btn-primary" @onclick="() => _confirmingId = report.Id">@Ui.Text.Publish</button>
                                 }
                                 else
                                 {
-                                    <span class="me-2">Wirklich veröffentlichen?</span>
-                                    <button class="btn btn-danger" @onclick="() => PublishAsync(report.Id)">Ja, veröffentlichen</button>
-                                    <button class="btn btn-outline-secondary" @onclick="() => _confirmingId = null">Abbrechen</button>
+                                    <span class="me-2">@Ui.T("Wirklich veröffentlichen?", "Really publish?")</span>
+                                    <button class="btn btn-danger" @onclick="() => PublishAsync(report.Id)">@Ui.Text.ConfirmPublish</button>
+                                    <button class="btn btn-outline-secondary" @onclick="() => _confirmingId = null">@Ui.T("Abbrechen", "Cancel")</button>
                                 }
                             }
                         </td>
@@ -122,9 +122,9 @@
             var outcome = await new ReportPublisher(db, Time).PublishAsync(id);
             _message = outcome switch
             {
-                PublishOutcome.Published => "Veröffentlicht.",
-                PublishOutcome.AlreadyPublished => "Dieser Bericht war schon veröffentlicht (vielleicht in einem anderen Tab). Nichts geändert.",
-                _ => "Diesen Bericht gibt es nicht mehr.",
+                PublishOutcome.Published => Ui.T("Veröffentlicht.", "Published."),
+                PublishOutcome.AlreadyPublished => Ui.T("Dieser Bericht war schon veröffentlicht (vielleicht in einem anderen Tab). Nichts geändert.", "This report was already published (maybe in another tab). Nothing changed."),
+                _ => Ui.T("Diesen Bericht gibt es nicht mehr.", "This report no longer exists."),
             };
         }
         await LoadAsync();
