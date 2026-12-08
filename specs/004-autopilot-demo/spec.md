@@ -2,7 +2,7 @@
 
 **Feature Branch**: `main` (small commits, approved by the presenter)
 **Created**: 2026-12-07
-**Status**: Approved (2026-12-07; Amendments 1–4 approved 2026-12-07, Amendment 5 approved 2026-12-08)
+**Status**: Approved (2026-12-07; Amendments 1–4 approved 2026-12-07, Amendment 5 approved 2026-12-08; Amendment 6 approved 2026-12-08)
 **Input**: "For the presentation I'd like to have a demo of the app that will more or less run 'on its own'
 and not need to click or type anything. If we have some 'fanciness' via effects or whatever that would be a
 nice extra."
@@ -229,6 +229,51 @@ Out of scope: a separate links slide, QR codes, links during the demo.
 ## Open questions (Amendment 5)
 
 - None.
+
+## Amendment 6 (2026-12-08)
+
+**Input**: "I would like to add a reference to the concept of a Constitution.md that was also in one of the speeches
+into the presentation."
+
+Background: Simona Toader showed GitHub's Spec Kit (stair 2 on slide 3), which starts every project with a
+`constitution.md`: the project's non-negotiable rules that every spec and plan is checked against. Mini-Reports has one
+(`.specify/memory/constitution.md`, principle I "AI drafts, humans decide"); `docs/talk/links.md` already links it.
+
+### User Story 14 - The constitution in the talk (Priority: P3)
+
+1. **Given** stair 2 on slide 3, **Then** its detail line reads "Spec Kit: Constitution → Spec → Agent" /
+   "Spec Kit: constitution → spec → agent" (replaces "erst Spezifikation, dann Agent"); the speaker stays "Toader".
+   No new stair, no new step; slide 3 keeps 9 steps.
+2. **Given** the speaker text of beat `s3.specs`, **Then** it gets two more sentences (German / English):
+   "Simona Toader hat gezeigt: Spec Kit beginnt mit einer Constitution, den Grundregeln des Projekts, an denen jede
+   Spec geprüft wird. Unsere erste Regel lautet: AI drafts, humans decide." / "Simona Toader showed that Spec Kit
+   starts with a constitution: the project's ground rules that every spec is checked against. Our first rule is:
+   AI drafts, humans decide."
+3. **Given** the "Spec + Review" card on slide 4, **Then** it shows one extra small line above the gate:
+   "Constitution: „AI drafts, humans decide“" / "Constitution: “AI drafts, humans decide”". No new step; slide 4 keeps
+   6 steps. The speaker text of beat `s4.gate1` starts with "Erstes Tor: die Spec und ihr Review, geprüft gegen
+   unsere Constitution." / "First gate: the spec and its review, checked against our constitution." (rest unchanged).
+4. **Given** the change, **Then** `docs/autopilot-guide.md`, `docs/autopilot-guide.en.md` (generated, test-checked) and
+   `docs/talk/sprecherleitfaden.md` (Teil 3 and Teil 4) carry the same sentences.
+
+Edge case: the longer stair 2 detail line must still fit on its stair at 1920×1080 and in a screen share (wraps, no
+overflow); checked manually in both languages.
+
+Test approach: a unit test checks that the `s3.specs` and `s4.gate1` speaker texts mention the constitution in both
+languages and that `slides.js` contains the new stair 2 and card texts; the existing guide test keeps the guides in
+sync; manual look at slides 3 and 4 in `de` and `en`.
+
+Out of scope: a constitution slide or demo step, showing the file during the demo, the `.pptx` (frozen, C2), the
+Word guides.
+
+## Open questions (Amendment 6)
+
+- None.
+
+## Resolved questions (Amendment 6 review, 2026-12-08)
+
+- E1 Attribution → Simona Toader showed it; credit her.
+- E2 Placement → stair 2 on slide 3 plus a short mention on slide 4's "Spec + Review" card.
 
 ## User Scenarios & Testing *(mandatory)*
 

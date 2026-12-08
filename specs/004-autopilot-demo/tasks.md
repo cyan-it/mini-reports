@@ -50,3 +50,7 @@
 ## Phase 8: Amendment 5 – where to find the material (US13)
 
 - [x] T024 Tests + implementation: repo address in one place (checked against links.md), footer on the quote step, teleprompter reminder
+
+## Phase 9: Amendment 6 – the constitution in the talk (US14)
+
+- [ ] T025 Tests + implementation: constitution on stair 2 (slide 3) and the "Spec + Review" card (slide 4), speaker texts `s3.specs`/`s4.gate1`, guides regenerated, `sprecherleitfaden.md`
