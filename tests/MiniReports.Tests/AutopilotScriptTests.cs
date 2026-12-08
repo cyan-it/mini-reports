@@ -44,6 +44,33 @@ public sealed class AutopilotScriptTests
         Assert.DoesNotContain(Script.All, b => b.Id == "s7.thanks");
     }
 
+    // ---- Where to find the material (US 13) ----
+
+    [Fact]
+    public void Repo_address_matches_the_links_for_the_chat()
+    {
+        var links = File.ReadAllText(Path.Combine(Repo, "docs", "talk", "links.md"));
+
+        Assert.Equal("github.com/cyan-it/mini-reports", Material.Repo);
+        Assert.Contains($"https://{Material.Repo}", links);
+    }
+
+    [Fact]
+    public void Slides_take_the_repo_address_from_the_autopilot_not_from_a_copy()
+    {
+        var js = File.ReadAllText(Path.Combine(Repo, "tools", "MiniReports.Autopilot", "slides.js"));
+
+        Assert.Contains("window.__apRepo", js);
+        Assert.DoesNotContain("cyan-it", js);
+    }
+
+    [Fact]
+    public void Teleprompter_reminds_the_presenter_to_post_the_links()
+    {
+        Assert.Equal("Jetzt die Links aus docs/talk/links.md in den Chat kopieren.", Material.LinksReminder("de"));
+        Assert.Equal("Now paste the links from docs/talk/links.md into the chat.", Material.LinksReminder("en"));
+    }
+
     [Fact]
     public void Planned_times_follow_the_speaker_guide_schedule()
     {

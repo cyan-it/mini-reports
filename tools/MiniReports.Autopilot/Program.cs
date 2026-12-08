@@ -62,7 +62,7 @@ using (playwright)
     });
     context.SetDefaultTimeout(10_000);
     await context.AddInitScriptAsync(
-        $"window.__apSpeed = {options.Speed.ToString(System.Globalization.CultureInfo.InvariantCulture)}; window.__apLang = '{options.Language}';\n{effects}");
+        $"window.__apSpeed = {options.Speed.ToString(System.Globalization.CultureInfo.InvariantCulture)}; window.__apLang = '{options.Language}'; window.__apRepo = '{Material.Repo}';\n{effects}");
 
     // Slide images: served to the page by the autopilot itself, so the app needs no change (spec 004, plan Amendment 2).
     await context.RouteAsync("**/__autopilot/**", async route =>

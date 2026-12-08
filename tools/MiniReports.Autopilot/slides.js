@@ -108,6 +108,8 @@
 .s7-msg img { width: clamp(70px, 7vw, 130px); }
 .s7-msg .bubble { padding: 1.6vh 1.4vw; border-radius: 20px; background: #1c1533; border: 1px solid rgba(196,181,253,.3); text-wrap: balance; }
 .s7-msg.human { flex-direction: row-reverse; justify-content: flex-start; }
+.s7-repo { position: absolute; left: 0; right: 0; bottom: 4.5vh; text-align: center; font-size: clamp(1rem, 1.3vw, 1.4rem); color: #c4b5fd; letter-spacing: .01em; }
+.s7-repo b { color: #f5f3ff; font-weight: 600; }
 .s7-msg.human .bubble { background: #12301f; border-color: rgba(34,197,94,.5); font-weight: 700; }
 `;
 
@@ -193,7 +195,8 @@
                        <div class="s7-msg" data-s="1"><img src="${A}robot.png" alt=""><div class="bubble">${t('Darf ich jetzt veröffentlichen?', 'May I publish now?')}</div></div>
                        <div class="s7-msg human" data-s="2"><img src="${A}user.png" alt=""><div class="bubble">${t('Nein. Aber danke für den Entwurf.', 'No. But thanks for the draft.')}</div></div>
                      </div>
-                   </div>` },
+                   </div>
+                   <div class="s7-repo" data-s="3">${t('Folien, Spec & Code', 'Slides, spec & code')}: <b>${window.__apRepo ?? ''}</b></div>` },
     };
 
     let layer = null, current = 0, currentEl = null;

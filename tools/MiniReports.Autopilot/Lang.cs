@@ -15,3 +15,13 @@ public sealed record AppTexts(string Publish, string ConfirmPublish, string Publ
         ? new("Publish", "Yes, publish", "published by: human", "← All reports", "Reports")
         : new("Veröffentlichen", "Ja, veröffentlichen", "veröffentlicht von: Mensch", "← Alle Berichte", "Berichte");
 }
+
+/// <summary>Where the audience finds slides, spec and code (spec 004, US 13). docs/talk/links.md uses the same address.</summary>
+public static class Material
+{
+    public const string Repo = "github.com/cyan-it/mini-reports";
+
+    public static string LinksReminder(string language) => language == "en"
+        ? "Now paste the links from docs/talk/links.md into the chat."
+        : "Jetzt die Links aus docs/talk/links.md in den Chat kopieren.";
+}

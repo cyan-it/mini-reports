@@ -49,4 +49,4 @@
 
 ## Phase 8: Amendment 5 – where to find the material (US13)
 
-- [ ] T024 Tests + implementation: repo address in one place (checked against links.md), footer on the quote step, teleprompter reminder
+- [x] T024 Tests + implementation: repo address in one place (checked against links.md), footer on the quote step, teleprompter reminder

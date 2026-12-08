@@ -64,9 +64,9 @@ public sealed class DemoRun(Director d, Task<McpClient> mcp)
             var last = i == beats.Count - 1;
             if (last && final)
             {
-                d.Teleprompter.Status(Lang == "en"
-                    ? "End. Answer questions; Esc in the browser window ends the autopilot."
-                    : "Ende. Fragen beantworten; Esc im Browserfenster beendet den Autopiloten.");
+                d.Teleprompter.Status(Material.LinksReminder(Lang) + (Lang == "en"
+                    ? " Then answer questions; Esc in the browser window ends the autopilot."
+                    : " Dann Fragen beantworten; Esc im Browserfenster beendet den Autopiloten."));
                 while (await d.StopAsync(null, canGoBack: true) != PresenterAction.Back)
                 {
                     if (d.ExitRequested || Page.IsClosed || d.Headless)
