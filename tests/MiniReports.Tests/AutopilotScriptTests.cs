@@ -71,6 +71,28 @@ public sealed class AutopilotScriptTests
         Assert.Equal("Now paste the links from docs/talk/links.md into the chat.", Material.LinksReminder("en"));
     }
 
+    // ---- The constitution in the talk (US 14) ----
+
+    [Fact]
+    public void Toader_and_the_first_gate_mention_the_constitution()
+    {
+        Assert.Contains("Simona Toader hat gezeigt: Spec Kit beginnt mit einer Constitution", Script.Get("s3.specs").Say.De);
+        Assert.Contains("Simona Toader showed that Spec Kit starts with a constitution", Script.Get("s3.specs").Say.En);
+        Assert.StartsWith("Erstes Tor: die Spec und ihr Review, geprüft gegen unsere Constitution.", Script.Get("s4.gate1").Say.De);
+        Assert.StartsWith("First gate: the spec and its review, checked against our constitution.", Script.Get("s4.gate1").Say.En);
+    }
+
+    [Fact]
+    public void Slides_show_the_constitution_on_the_stair_and_the_spec_card()
+    {
+        var js = File.ReadAllText(Path.Combine(Repo, "tools", "MiniReports.Autopilot", "slides.js"));
+
+        Assert.Contains("Spec Kit: Constitution → Spec → Agent", js);
+        Assert.Contains("Spec Kit: constitution → spec → agent", js);
+        Assert.Contains("Constitution: „AI drafts, humans decide“", js);
+        Assert.Contains("Constitution: “AI drafts, humans decide”", js);
+    }
+
     [Fact]
     public void Planned_times_follow_the_speaker_guide_schedule()
     {

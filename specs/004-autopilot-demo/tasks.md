@@ -53,4 +53,4 @@
 
 ## Phase 9: Amendment 6 – the constitution in the talk (US14)
 
-- [ ] T025 Tests + implementation: constitution on stair 2 (slide 3) and the "Spec + Review" card (slide 4), speaker texts `s3.specs`/`s4.gate1`, guides regenerated, `sprecherleitfaden.md`
+- [x] T025 Tests + implementation: constitution on stair 2 (slide 3) and the "Spec + Review" card (slide 4), speaker texts `s3.specs`/`s4.gate1`, guides regenerated, `sprecherleitfaden.md`

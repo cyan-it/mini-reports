@@ -70,6 +70,7 @@
 .gate .ic { font-size: 3.2em; line-height: 1; }
 .gate b { font-size: 1.3em; text-wrap: balance; }
 .gate .tor { color: #86efac; font-weight: 700; text-wrap: balance; }
+.gate .const { font-size: .85em; opacity: .85; text-wrap: balance; }
 .gate .who { margin-top: 2vh; color: #c4b5fd; font-style: italic; }
 .gate .live { position: absolute; top: 1.6vh; right: 1.2vw; background: #dc2626; color: #fff; font-weight: 800; font-size: .8em; padding: .2em .6em; border-radius: 8px; }
 .s4-band { margin-top: auto; display: flex; gap: 1.5vw; align-items: center; font-size: clamp(1.1rem, 1.6vw, 1.8rem); padding: 2vh 2vw;
@@ -148,7 +149,7 @@
             html: () => `<h1>${t('Wie die Branche Kontrolle sucht', 'How the industry seeks control')}</h1>
                    <div class="s3-stairs">
                      ${[['1', t('Anweisungen & Skills', 'Instructions & skills'), t('Skill-Katalog, CLAUDE.md', 'Skill catalogue, CLAUDE.md'), 'Toader', 2, 'soft', 44],
-                        ['2', t('Specs vor Code', 'Specs before code'), t('Spec Kit: erst Spezifikation, dann Agent', 'Spec Kit: specification first, then the agent'), 'Toader', 3, 'soft', 52],
+                        ['2', t('Specs vor Code', 'Specs before code'), t('Spec Kit: Constitution → Spec → Agent', 'Spec Kit: constitution → spec → agent'), 'Toader', 3, 'soft', 52],
                         ['3', 'Governance', t('Tool von >2 Personen genutzt → melden', 'Tool used by >2 people → report it'), 'Golverdingen', 4, 'soft', 60],
                         ['4', t('Tests zuerst', 'Tests first'), t('Agent lässt erst rote Tests laufen', 'Agent runs red tests first'), 'Toader', 6, 'hard', 70],
                         ['5', t('Fähigkeiten begrenzen', 'Limit capabilities'), '“The server sets the limits, not the model.”', 'Duszyński', 7, 'hard', 80],
@@ -160,11 +161,11 @@
         4: { steps: 6,
             html: () => `<h1>${t('Vier Talks, eine App: Mini-Reports', 'Four talks, one app: Mini-Reports')}</h1>
                    <div class="s4-row">
-                     ${[['📝', 'Spec + Review', t('Tor: Mensch schreibt „approved“', 'Gate: a human writes “approved”'), 'Toader · Golverdingen', 2, false],
+                     ${[['📝', 'Spec + Review', t('Tor: Mensch schreibt „approved“', 'Gate: a human writes “approved”'), 'Toader · Golverdingen', 2, false, t('Constitution: „AI drafts, humans decide“', 'Constitution: “AI drafts, humans decide”')],
                         ['🔁', t('Agent‑Loop, test‑first', 'Agent loop, test‑first'), t('Tor: rot → grün, Commits prüfen', 'Gate: red → green, review commits'), 'Toader', 3, false],
                         ['🤖', t('KI-Entwurf per MCP', 'AI draft via MCP'), t('Tor: kein Tool zum Veröffentlichen', 'Gate: no tool to publish'), 'Duszyński', 4, true],
                         ['🧑', t('Mensch veröffentlicht', 'A human publishes'), t('Tor: Klick auf „Veröffentlichen“', 'Gate: click on “Publish”'), 'Duszyński: “AI drafts, humans publish.”', 5, true]]
-                        .map(([i, ti, g, w, s, live]) => `<div class="ap-card gate" data-s="${s}">${live ? '<span class="live">LIVE</span>' : ''}<span class="ic">${i}</span><b>${ti}</b><span class="tor">${g}</span><span class="who">${w}</span></div>`).join('')}
+                        .map(([i, ti, g, w, s, live, c]) => `<div class="ap-card gate" data-s="${s}">${live ? '<span class="live">LIVE</span>' : ''}<span class="ic">${i}</span><b>${ti}</b>${c ? `<span class="const">${c}</span>` : ''}<span class="tor">${g}</span><span class="who">${w}</span></div>`).join('')}
                    </div>
                    <div class="s4-band" data-s="6"><span class="ic">✈️</span><span><b>Flight Recorder:</b> ${t('Jeder Tool-Aufruf wird per Hook mitgeschrieben. 33 Aufrufe, 3 × rot → grün.', 'Every tool call is recorded by a hook. 33 calls, 3 × red → green.')} <i>Nasarre</i></span></div>` },
         5: { steps: 5,

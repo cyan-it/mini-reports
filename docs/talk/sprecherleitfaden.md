@@ -94,7 +94,9 @@ schnellsten. In PowerPoint geht es mit der Folien-Nummer + `Enter` direkt zu ein
 > Was tut die Branche dagegen? Ich habe aus den Talks sechs Ansätze mitgenommen und sie als Treppe sortiert,
 > von weich nach hart.
 > Die ersten drei sind Absprachen. Anweisungen und Skills, also Regeln, die der Agent lesen soll. Specs vor
-> dem Code, wie mit GitHubs Spec Kit. Und Governance, zum Beispiel Golverdingens Regel: Wird ein KI-Tool von
+> dem Code, wie mit GitHubs Spec Kit. Simona Toader hat gezeigt: Spec Kit beginnt mit einer Constitution, den
+> Grundregeln des Projekts, an denen jede Spec geprüft wird. Unsere erste Regel lautet: AI drafts, humans decide.
+> Und Governance, zum Beispiel Golverdingens Regel: Wird ein KI-Tool von
 > mehr als zwei Leuten genutzt, muss es gemeldet werden.
 > Das ist alles wichtig. Aber ein Modell kann eine Anweisung ignorieren.
 > Die drei grünen Stufen sind im System verankert. Tests, die erst rot sein müssen, bevor Code entsteht.
@@ -120,7 +122,8 @@ schnellsten. In PowerPoint geht es mit der Folien-Nummer + `Enter` direkt zu ein
 
 > Ich wollte wissen, ob das in der Praxis trägt. Also habe ich die Ideen aus vier Talks in eine kleine App
 > gebaut: Mini-Reports. Eine KI darf dort Berichte entwerfen, aber nur ein Mensch darf sie veröffentlichen.
-> Auf dem Weg dahin gibt es vier Tore – das seht ihr hier. Und darunter läuft die ganze Zeit ein Flight
+> Auf dem Weg dahin gibt es vier Tore – das seht ihr hier. Das erste: die Spec und ihr Review, geprüft gegen
+> unsere Constitution. Und darunter läuft die ganze Zeit ein Flight
 > Recorder mit. Ich zeige es euch kurz.
 
 ### Ablauf (ca. 3 Minuten)

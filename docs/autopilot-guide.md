@@ -95,7 +95,7 @@ Das Terminal zeigt bei jedem Schritt:
   **Sagen:** Erste Stufe: Anweisungen und Skills, also Regeln, die der Agent lesen soll.
 
 - *Folie zeigt:* Stufe 2: Specs vor Code (Toader)  
-  **Sagen:** Zweite Stufe: Specs vor dem Code, zum Beispiel mit GitHubs Spec Kit. Erst aufschreiben, was gebaut wird, dann darf der Agent loslegen.
+  **Sagen:** Zweite Stufe: Specs vor dem Code, zum Beispiel mit GitHubs Spec Kit. Erst aufschreiben, was gebaut wird, dann darf der Agent loslegen. Simona Toader hat gezeigt: Spec Kit beginnt mit einer Constitution, den Grundregeln des Projekts, an denen jede Spec geprüft wird. Unsere erste Regel lautet: AI drafts, humans decide.
 
 - *Folie zeigt:* Stufe 3: Governance (Golverdingen)  
   **Sagen:** Dritte Stufe: Governance. Golverdingens Regel: Wird ein KI-Tool von mehr als zwei Leuten genutzt, muss es gemeldet werden.
@@ -123,7 +123,7 @@ Das Terminal zeigt bei jedem Schritt:
   **Sagen:** Ich wollte wissen, ob das in der Praxis trägt. Also habe ich die Ideen aus vier Talks in eine kleine App gebaut: Mini-Reports. Eine KI darf dort Berichte entwerfen, aber nur ein Mensch darf sie veröffentlichen.
 
 - *Folie zeigt:* Tor 1: Spec + Review – Mensch schreibt „approved“  
-  **Sagen:** Erstes Tor: die Spec und ihr Review. Geplant wird erst, wenn ein Mensch „approved“ schreibt.
+  **Sagen:** Erstes Tor: die Spec und ihr Review, geprüft gegen unsere Constitution. Geplant wird erst, wenn ein Mensch „approved“ schreibt.
 
 - *Folie zeigt:* Tor 2: Agent-Loop, test-first – rot → grün  
   **Sagen:** Zweites Tor: der Agent-Loop, test-first. Erst rot, dann grün, und ein Mensch prüft die Commits.

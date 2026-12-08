@@ -94,7 +94,7 @@ At every step the terminal shows:
   **Say:** Step one: instructions and skills – rules the agent is supposed to read.
 
 - *Slide shows:* Step 2: specs before code (Toader)  
-  **Say:** Step two: specs before code, for example with GitHub's Spec Kit. First write down what gets built, then the agent may start.
+  **Say:** Step two: specs before code, for example with GitHub's Spec Kit. First write down what gets built, then the agent may start. Simona Toader showed that Spec Kit starts with a constitution: the project's ground rules that every spec is checked against. Our first rule is: AI drafts, humans decide.
 
 - *Slide shows:* Step 3: governance (Golverdingen)  
   **Say:** Step three: governance. Golverdingen's rule: if more than two people use an AI tool, it has to be reported.
@@ -122,7 +122,7 @@ At every step the terminal shows:
   **Say:** I wanted to know whether this holds up in practice. So I built the ideas from four talks into a small app: Mini-Reports. An AI may draft reports there, but only a human may publish them.
 
 - *Slide shows:* Gate 1: spec + review – a human writes “approved”  
-  **Say:** First gate: the spec and its review. Planning only starts when a human writes “approved”.
+  **Say:** First gate: the spec and its review, checked against our constitution. Planning only starts when a human writes “approved”.
 
 - *Slide shows:* Gate 2: agent loop, test-first – red → green  
   **Say:** Second gate: the agent loop, test-first. Red first, then green, and a human checks the commits.
