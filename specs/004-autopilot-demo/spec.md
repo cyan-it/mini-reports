@@ -2,7 +2,7 @@
 
 **Feature Branch**: `main` (small commits, approved by the presenter)
 **Created**: 2026-12-07
-**Status**: Approved (2026-12-07; Amendments 1–4 approved 2026-12-07)
+**Status**: Draft – Amendment 5 (2026-12-08) needs approval. The original version and Amendments 1–4 were approved on 2026-12-07.
 **Input**: "For the presentation I'd like to have a demo of the app that will more or less run 'on its own'
 and not need to click or type anything. If we have some 'fanciness' via effects or whatever that would be a
 nice extra."
@@ -207,6 +207,28 @@ on the teleprompter only (replaces US 4.2 and US 7.3). The publish click is the 
 ## Open questions (Amendment 4)
 
 - None. *(Proposal in 12.3: keep a spoken thank-you in the teleprompter text; say if you'd rather drop that too.)*
+
+## Amendment 5 (2026-12-08)
+
+**Input**: "Are the links visible in the talk somewhere?" → the presenter chose the suggested combination: a small
+repo footer on the last step plus a teleprompter reminder to post `docs/talk/links.md` in the call chat.
+
+### User Story 13 - Where to find the material (Priority: P3)
+
+1. **Given** the quote step on slide 7 (the last step, US 12), **Then** a small, calm footer line appears at the bottom
+   of the slide: "Folien, Spec & Code: github.com/cyan-it/mini-reports" / "Slides, spec & code:
+   github.com/cyan-it/mini-reports". It is plain text (no QR code, nothing clickable), smaller than the quote and does
+   not compete with it.
+2. **Given** the quote step, **Then** the teleprompter shows a reminder: "Jetzt die Links aus docs/talk/links.md in den
+   Chat kopieren." / "Now paste the links from docs/talk/links.md into the chat."
+3. **Given** the repo address, **Then** it exists in one place in the autopilot code, and a test checks that it matches
+   the repo address used in `docs/talk/links.md`.
+
+Out of scope: a separate links slide, QR codes, links during the demo.
+
+## Open questions (Amendment 5)
+
+- None.
 
 ## User Scenarios & Testing *(mandatory)*
 
